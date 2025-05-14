@@ -4,9 +4,8 @@ import '../../styles/login.css';
 export default function Login() {
 
     const router = useRouter();
-    
+
     return (
-        
         <section className='login'>
             <main>
                 <h1>Entrar</h1>
@@ -44,7 +43,7 @@ export default function Login() {
 
                 <p className="register">
                     Ainda não tem conta?
-                    <a href="#">Cadastre-se</a>
+                    <a href="/cadastro"> Cadastre-se</a>
                 </p>
             </main>
         </section>
