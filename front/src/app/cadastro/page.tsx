@@ -1,13 +1,12 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { UsuarioI } from '@/utils/types/usuarios';
 import '../../styles/cadastro.css';
 
 export default function Cadastro() {
     const router = useRouter();
 
-    const [usuario, setUsuario] = useState<UsuarioI>({
+    const [usuario, setUsuario] = useState({
         nome: '',
         email: '',
         senha: '',
