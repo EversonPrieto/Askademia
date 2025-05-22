@@ -12,18 +12,32 @@ export default function Cadastro() {
         senha: '',
         confirmarSenha: '',
     });
+
     const [showPassword, setShowPassword] = useState(false);
+    const [erro, setErro] = useState<string | null>(null);
+    const [sucesso, setSucesso] = useState<string | null>(null);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setUsuario((prev) => ({ ...prev, [name]: value }));
+        setErro(null); 
+        setSucesso(null);
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setErro(null);
+        setSucesso(null);
 
-        if (usuario.senha !== usuario.confirmarSenha) {
-            alert('As senhas não coincidem!');
+        const { nome, email, senha, confirmarSenha } = usuario;
+
+        if (!nome || !email || !senha || !confirmarSenha) {
+            setErro("Preencha todos os campos.");
+            return;
+        }
+
+        if (senha !== confirmarSenha) {
+            setErro("As senhas não coincidem!");
             return;
         }
 
@@ -31,28 +45,34 @@ export default function Cadastro() {
             const response = await fetch('http://localhost:3004/usuarios', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    nome: usuario.nome,
-                    email: usuario.email,
-                    senha: usuario.senha,
-                }),
+                body: JSON.stringify({ nome, email, senha }),
             });
 
+            const dados = await response.json();
+
             if (response.ok) {
-                alert('Cadastro realizado com sucesso!');
-                router.push('/login');
+                setSucesso("Cadastro realizado com sucesso!");
+                setTimeout(() => router.push('/login'), 1500);
             } else {
-                alert('Erro ao cadastrar usuário');
+                if (dados.erro) {
+                    setErro(dados.erro);
+                } else {
+                    setErro("Erro ao cadastrar usuário.");
+                }
             }
         } catch (error) {
-            alert('Erro de conexão com a API');
+            setErro("Erro de conexão com a API.");
         }
     };
 
     return (
-        <section className='cadastro'>
+        <section className="cadastro">
             <main>
                 <h1>Cadastre-se</h1>
+
+                {erro && <div className="mensagem erro">{erro}</div>}
+                {sucesso && <div className="mensagem sucesso">{sucesso}</div>}
+
                 <form onSubmit={handleSubmit} noValidate>
                     <label>
                         <i className="fas fa-user" aria-hidden="true"></i>
@@ -80,7 +100,7 @@ export default function Cadastro() {
                         />
                     </label>
 
-                    <label>
+                    <label className="senha-label">
                         <i className="fas fa-lock" aria-hidden="true"></i>
                         <input
                             type={showPassword ? "text" : "password"}
