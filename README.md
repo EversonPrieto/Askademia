@@ -17,7 +17,7 @@ Instala todas as dependências necessárias para o projeto.
 Crie um arquivo `.env.local` na raiz do projeto com as seguintes variáveis:
 
 ```bash
-NEXT_PUBLIC_API_URL=http://localhost:3004
+NEXT_PUBLIC_API_URL=http://localhost:3000
 ```
 
 ## `npm run dev`
