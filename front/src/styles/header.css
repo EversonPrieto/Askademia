@@ -1,28 +1,78 @@
+.header-container {
+  position: relative; /* Essencial para posicionar o menu dropdown em relação a ele */
+  z-index: 100; /* Garante que todo o cabeçalho fique acima do conteúdo da página */
+}
 
-  nav {
-    display: flex;
-    align-items: center;
-    justify-content: center; 
-    position: relative; 
-    background-color: #508CA4;
-    padding: 20px 16px;
-    border-bottom: 2px solid #F49F0A;
-    }
-  nav button {
-    background: none;
-    border: none;
-    position: absolute;
-    left: 16px; 
-    color: #F49F0A;
-    font-size: 30px; 
-    margin-right: 16px;
-    cursor: pointer;
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative; 
+  background-color: #5A8DAA;
+  padding: 20px 16px;
+  border-bottom: 3px solid #F49F0A;
+}
+
+.menuButton {
+  background: none;
+  border: none;
+  position: absolute;
+  left: 16px;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.nav-title {
+  font-family: 'Arial', sans-serif;
+  color: white;
+  font-weight: 700;
+  font-size: 28px;
+  user-select: none;
+  margin: 0;
+}
+
+.dropdownMenu {
+  position: absolute; 
+  top: 100%; 
+  left: 0;
+  right: 0;
+  background-color: #91AEC1;
+  padding: 2rem 1.5rem; 
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2); 
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  animation: slideDown 0.3s ease-out;
+}
+
+.menuLink {
+  display: block;
+  background-color: #D1E3EC;
+  color: #3B525F;
+  text-decoration: none;
+  font-size: 1.1rem;
+  font-weight: 500;
+  text-align: center;
+  padding: 1rem 0;
+  border-radius: 1rem;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.menuLink:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-15px);
   }
-  nav h1 {
-    font-family: var(--font-inknut);
-    color: white;
-    font-weight: 700;
-    font-size: 24px; 
-    user-select: none;
-    margin: 0;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
+}
