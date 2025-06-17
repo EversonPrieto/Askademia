@@ -113,8 +113,8 @@ export default function PerguntasRespostasPage() {
     if (!newQuestionTitle.trim()) return alert('Por favor, escreva sua pergunta.');
     const newQuestionData = {
       titulo: newQuestionTitle,
-      descricao: newQuestionTitle,
-      usuarioId: 25, // FIXO: Substituir pelo ID do usuário logado
+      descricao: "",
+      usuarioId: 2, 
     };
     try {
       const response = await fetch(`${API_URL}/perguntas`, {
@@ -134,7 +134,7 @@ export default function PerguntasRespostasPage() {
     const replyData = {
       descricao,
       perguntaId: questionId,
-      usuarioId: 25, // FIXO: Substituir pelo ID do usuário logado
+      usuarioId: 2,
     };
     try {
       const response = await fetch(`${API_URL}/respostas`, {
