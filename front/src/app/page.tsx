@@ -239,6 +239,26 @@ export default function HomePage() {
     fetchQuestions();
   }, []);
 
+  
+  const handlePostReply = async (questionId: number, descricao: string) => {
+    const replyData = {
+      descricao,
+      perguntaId: questionId,
+      usuarioId: 25, // FIXO: Substituir pelo ID do usuário logado
+    };
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/respostas`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(replyData),
+      });
+      if (!response.ok) throw new Error('Erro ao enviar a resposta.');
+      await fetchQuestions();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Não foi possível enviar a resposta.');
+    }
+  };
+
   const renderContent = () => {
     if (isLoading || isAuthLoading) return <p>Carregando perguntas...</p>;
     if (error) return <p>Erro: {error}</p>;
