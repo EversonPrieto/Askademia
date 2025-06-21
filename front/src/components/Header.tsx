@@ -1,42 +1,89 @@
-"use client";
+'use client'
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from 'next/link';
-import { MenuIcon } from './Icons';
+import { useAuth } from "@/contexts/AuthContext";
+import { MenuIcon, LogoutIcon } from './Icons';
 import '../styles/header.css';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const [isVisible, setIsVisible] = useState(true);
+  const lastScrollY = useRef(0); 
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      if (currentScrollY <= 60) {
+        setIsVisible(true);
+      } 
+      else if (currentScrollY > lastScrollY.current) {
+        setIsVisible(false);
+      } 
+      else {
+        setIsVisible(true);
+      }
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []); 
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
   const handleLinkClick = () => setIsMenuOpen(false);
 
-  const menuItems = [
-    { label: 'Home', path: '/' },
-    { label: 'Login', path: '/login' },
-    { label: 'Cadastre-se', path: '/cadastro' },
-    { label: 'Sobre Nós', path: '/sobre' },
-    { label: 'Perguntas Frequentes', path: '/perguntas-frequentes' },
-  ];
+  const handleLogout = () => {
+    handleLinkClick();
+    logout();
+  };
+
+  const menuItems = user
+    ? [{ label: 'Home', path: '/' }]
+    : [
+        { label: 'Home', path: '/' },
+        { label: 'Login', path: '/login' },
+        { label: 'Cadastre-se', path: '/cadastro' },
+      ];
 
   return (
-    // MUDANÇA 1: Usamos um <header> como container principal para posicionamento.
-    <header className="header-container">
+    <header className={`header-container ${isVisible ? 'visible' : 'hidden'}`}>
       <nav className="nav-bar">
         <button onClick={toggleMenu} className="menuButton" aria-label="Abrir ou fechar menu">
           <MenuIcon />
         </button>
-        <h1 className="nav-title">Askademia</h1>
+        <Link href="/" className="nav-title-link">
+          <h1 className="nav-title">Askademia</h1>
+        </Link>
       </nav>
 
-      {/* MUDANÇA 2: O menu é renderizado aqui, como um dropdown. */}
       {isMenuOpen && (
         <div className="dropdownMenu">
+          {user && (
+            <div className="user-info">
+              <span>Bem-vindo, <strong>{user.nome}</strong>!</span>
+            </div>
+          )}
+          
           {menuItems.map((item) => (
             <Link href={item.path} key={item.path} className="menuLink" onClick={handleLinkClick}>
               {item.label}
             </Link>
           ))}
+
+          {user && (
+            <>
+              <hr className="menu-divider" />
+              <button onClick={handleLogout} className="menuLink logout-button">
+                <LogoutIcon />
+                Sair
+              </button>
+            </>
+          )}
         </div>
       )}
     </header>

@@ -1,6 +1,6 @@
 .header-container {
-  position: relative; /* Essencial para posicionar o menu dropdown em relação a ele */
-  z-index: 100; /* Garante que todo o cabeçalho fique acima do conteúdo da página */
+  position: relative;
+  z-index: 100;
 }
 
 .nav-bar {
@@ -64,6 +64,57 @@
 .menuLink:hover {
   transform: translateY(-3px);
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+.user-info {
+  padding: 1rem;
+  text-align: center;
+  border-bottom: 1px solid #eee;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.menu-divider {
+  border: none;
+  border-top: 1px solid #eee;
+  margin: 0.5rem 0;
+}
+
+.logout-button {
+  width: 100%;
+  color: #d9534f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.logout-button:hover {
+  background-color: #fbeeee;
+}
+
+.nav-title-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.header-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  background-color: white; 
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: top 0.3s ease-in-out;
+}
+
+.header-container.hidden {
+  top: -80px; 
+}
+
+.header-container.visible {
+  top: 0;
 }
 
 @keyframes slideDown {

@@ -1,5 +1,9 @@
+// Arquivo: src/app/layout.tsx
+
 import type { Metadata } from "next";
 import Header from "@/components/Header";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { Toaster } from 'sonner';
 import "./globals.css";
 
 import { Inter, Inknut_Antiqua } from 'next/font/google';
@@ -25,8 +29,21 @@ export default function RootLayout({
     <html lang="pt-br" className={`${inter.variable} ${inknut.variable}`}>
       <body>
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
-        <Header />
-        {children}
+        
+        <AuthProvider>
+          <Header />
+          
+          {/*
+            A SOLUÇÃO ESTÁ AQUI:
+            Envolvemos o {children} com a tag <main>
+          */}
+          <main className="main-content">
+            {children}
+          </main>
+          
+          <Toaster richColors position="top-center" />
+
+        </AuthProvider>
       </body>
     </html>
   );

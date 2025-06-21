@@ -1,1 +1,11 @@
 @import "tailwindcss";
+
+body {
+  margin: 0;
+  font-family: var(--font-inter), sans-serif; 
+  background-color: white;
+}
+
+.main-content {
+  padding-top: 80px;
+}
