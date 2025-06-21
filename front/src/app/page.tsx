@@ -9,16 +9,11 @@ import { OrangeCircleIcon, CommentIcon, ProfessorStarIcon, MonitorStarIcon } fro
 import AuthModal from '@/components/AuthModal';
 import '../styles/home.css';
 
-// --- COMPONENTES MENORES ---
-
-// Componente para exibir o nome do usuário com a lógica de anonimato
 const UserDisplay = ({ usuario }: { usuario: { nome: string; tipo: TipoUsuario } }) => {
-  // Se o usuário for um Aluno, mostra "Aluno" de forma anônima.
   if (usuario.tipo === 'ALUNO') {
     return <span>Aluno</span>;
   }
 
-  // Se for Monitor ou Professor, mostra o nome e a estrela.
   return (
     <>
       <span>{usuario.nome}</span>
@@ -29,7 +24,6 @@ const UserDisplay = ({ usuario }: { usuario: { nome: string; tipo: TipoUsuario }
 };
 
 
-// Formulário para Nova Pergunta
 const NewQuestionForm = ({ onQuestionAsked, onAuthRequired }: { onQuestionAsked: () => void; onAuthRequired: () => void; }) => {
   const [title, setTitle] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -93,8 +87,6 @@ const NewQuestionForm = ({ onQuestionAsked, onAuthRequired }: { onQuestionAsked:
   );
 };
 
-
-// Componente para um Bloco de Pergunta e Respostas
 const QuestionBlock = ({ item, onReplyPosted, onAuthRequired }: { item: PerguntaI; onReplyPosted: () => void; onAuthRequired: () => void; }) => {
   const [isReplying, setIsReplying] = useState(false);
   const [replyText, setReplyText] = useState('');
@@ -209,8 +201,6 @@ const QuestionBlock = ({ item, onReplyPosted, onAuthRequired }: { item: Pergunta
   );
 };
 
-
-// --- COMPONENTE PRINCIPAL DA PÁGINA ---
 export default function HomePage() {
   const [questions, setQuestions] = useState<PerguntaI[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -238,26 +228,6 @@ export default function HomePage() {
   useEffect(() => {
     fetchQuestions();
   }, []);
-
-  
-  const handlePostReply = async (questionId: number, descricao: string) => {
-    const replyData = {
-      descricao,
-      perguntaId: questionId,
-      usuarioId: 25, // FIXO: Substituir pelo ID do usuário logado
-    };
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/respostas`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(replyData),
-      });
-      if (!response.ok) throw new Error('Erro ao enviar a resposta.');
-      await fetchQuestions();
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Não foi possível enviar a resposta.');
-    }
-  };
 
   const renderContent = () => {
     if (isLoading || isAuthLoading) return <p>Carregando perguntas...</p>;
