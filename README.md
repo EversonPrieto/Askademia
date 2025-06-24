@@ -14,10 +14,10 @@
 Instala todas as dependências necessárias para o projeto.
 
 ## `env.local`
-Crie um arquivo `.env.local` na raiz do projeto com as seguintes variáveis:
+Crie um arquivo `.env.local` na raiz do projeto, tanto no front quanto no frontadmin com as seguintes variáveis:
 
 ```bash
-NEXT_PUBLIC_API_URL=http://localhost:3000
+NEXT_PUBLIC_API_URL=http://localhost:3004
 ```
 
 ## `npm run dev`
