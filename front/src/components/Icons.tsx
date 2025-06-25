@@ -64,6 +64,26 @@ export const ProfessorStarIcon = () => (
   </svg>
 );
 
+export const BookIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M4 19.5V4.5a2.5 2.5 0 0 1 2.5-2.5H20v17H6.5a2.5 2.5 0 0 1-2.5-2.5z" />
+    <path d="M20 2.5v17" />
+    <path d="M6.5 2.5v17" />
+  </svg>
+);
+
+
+
 export const MonitorStarIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="star-icon monitor">
     <path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 18.896l-7.416 4.517 1.48-8.279L0 9.306l8.332-1.151z"/>

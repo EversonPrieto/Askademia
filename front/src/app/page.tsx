@@ -1,268 +1,71 @@
 'use client'
 
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import { toast } from 'sonner';
-import { PerguntaI } from '@/utils/types/perguntas';
-import { TipoUsuario, UsuarioI } from '@/utils/types/usuarios';
-import { OrangeCircleIcon, CommentIcon, ProfessorStarIcon, MonitorStarIcon } from '@/components/Icons';
-import AuthModal from '@/components/AuthModal';
+import Link from 'next/link';
+import { DisciplinaI } from '@/utils/types/disciplinas';
+import { BookIcon } from '@/components/Icons';
 import '../styles/home.css';
 
-const UserDisplay = ({ usuario }: { usuario: { nome: string; tipo: TipoUsuario } }) => {
-  if (usuario.tipo === 'ALUNO') {
-    return <span>Aluno</span>;
-  }
-
-  return (
-    <>
-      <span>{usuario.nome}</span>
-      {usuario.tipo === 'PROFESSOR' && <ProfessorStarIcon />}
-      {usuario.tipo === 'MONITOR' && <MonitorStarIcon />}
-    </>
-  );
-};
-
-
-const NewQuestionForm = ({ onQuestionAsked, onAuthRequired }: { onQuestionAsked: () => void; onAuthRequired: () => void; }) => {
-  const [title, setTitle] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { user } = useAuth();
-
-  const handleSubmit = async () => {
-    if (!user) {
-      onAuthRequired();
-      return;
-    }
-    if (!title.trim()) {
-      toast.error('Por favor, escreva sua pergunta.');
-      return;
-    }
-    
-    setIsSubmitting(true);
-    const newQuestionData = { titulo: title, descricao: "", usuarioId: user.id };
-    
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/perguntas`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newQuestionData),
-      });
-
-      if (!response.ok) throw new Error('Erro ao enviar a pergunta.');
-      
-      toast.success('Sua pergunta foi enviada!');
-      setTitle('');
-      onQuestionAsked();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Não foi possível enviar a pergunta.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="newQuestionContainer">
-      {user && (
-        <div className="answerMeta" style={{ marginBottom: '12px' }}>
-          <OrangeCircleIcon />
-          <UserDisplay usuario={user} />
-        </div>
-      )}
-      <div className="questionInputWrapper">
-        <input
-          type="text"
-          className="questionInput"
-          placeholder={user ? "Qual é a sua dúvida?" : "Faça login para perguntar"}
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
-          disabled={!user || isSubmitting}
-        />
-        <button className="askButton" onClick={handleSubmit} disabled={isSubmitting}>
-          {isSubmitting ? 'Enviando...' : 'Perguntar'}
-        </button>
-      </div>
-    </div>
-  );
-};
-
-const QuestionBlock = ({ item, onReplyPosted, onAuthRequired }: { item: PerguntaI; onReplyPosted: () => void; onAuthRequired: () => void; }) => {
-  const [isReplying, setIsReplying] = useState(false);
-  const [replyText, setReplyText] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { user } = useAuth();
-
-  const rolePriority: Record<TipoUsuario, number> = { PROFESSOR: 3, MONITOR: 2, ALUNO: 1 };
-  
-  const sortedAnswers = [...item.respostas].sort((a, b) => {
-    const priorityA = rolePriority[a.usuario.tipo] || 1;
-    const priorityB = rolePriority[b.usuario.tipo] || 1;
-
-    if (priorityA !== priorityB) {
-      return priorityB - priorityA;
-    }
-    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-  });
-
-  const handleToggleReply = () => {
-    if (!user) {
-      onAuthRequired();
-    } else {
-      setIsReplying(true);
-    }
-  };
-
-  const handleSubmitReply = async () => {
-    if (!replyText.trim()) {
-      toast.error('Por favor, escreva uma resposta.');
-      return;
-    }
-    if (!user) {
-      toast.error('Você precisa estar logado para responder.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    const replyData = { descricao: replyText, perguntaId: item.id, usuarioId: user.id };
-
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/respostas`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(replyData),
-      });
-
-      if (!response.ok) throw new Error('Erro ao enviar a resposta.');
-      
-      toast.success('Sua resposta foi enviada!');
-      setReplyText('');
-      setIsReplying(false);
-      onReplyPosted();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Não foi possível enviar a resposta.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="questionBlock">
-      <div className="questionMeta">
-        <OrangeCircleIcon />
-        <UserDisplay usuario={item.usuario} />
-      </div>
-
-      <div className="questionBox">
-        <span>{item.titulo}</span>
-        {item.respostas.length > 0 && (
-          <div className="responseCount">
-            <CommentIcon />
-            <span>{item.respostas.length} Respostas</span>
-          </div>
-        )}
-      </div>
-      
-      {sortedAnswers.map((answer) => (
-        <div className="answerItem" key={answer.id}>
-          <div className="answerMeta">
-            <OrangeCircleIcon />
-            <UserDisplay usuario={answer.usuario} />
-          </div>
-          <div className="answerBubble">
-            <span>{answer.descricao}</span>
-          </div>
-        </div>
-      ))}
-      
-      <div className="replyAction">
-        {!isReplying && (
-          <button className="replyToggleButton" onClick={handleToggleReply}>
-            Responder
-          </button>
-        )}
-        {isReplying && user && (
-          <div className="replyForm">
-            <textarea
-              className="replyTextarea"
-              rows={3}
-              placeholder="Escreva sua resposta aqui..."
-              value={replyText}
-              onChange={(e) => setReplyText(e.target.value)}
-              disabled={isSubmitting}
-            />
-            <button className="replySubmitButton" onClick={handleSubmitReply} disabled={isSubmitting}>
-              {isSubmitting ? 'Enviando...' : 'Enviar Resposta'}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
+const DisciplinaCardSkeleton = () => (
+  <div className="disciplina-card skeleton">
+    <div className="skeleton-icon"></div>
+    <div className="skeleton-text"></div>
+  </div>
+);
 
 export default function HomePage() {
-  const [questions, setQuestions] = useState<PerguntaI[]>([]);
+  const [disciplinas, setDisciplinas] = useState<DisciplinaI[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { user, isLoading: isAuthLoading } = useAuth();
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-
-  const fetchQuestions = async () => {
-    setIsLoading(true);
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/perguntas`);
-      if (!response.ok) throw new Error('Não foi possível carregar as perguntas.');
-      
-      const data: PerguntaI[] = await response.json();
-      data.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-      
-      setQuestions(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Ocorreu um erro desconhecido.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   useEffect(() => {
-    fetchQuestions();
+    const fetchDisciplinas = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/disciplinas`);
+        if (!response.ok) throw new Error('Não foi possível carregar as disciplinas.');
+        const data: DisciplinaI[] = await response.json();
+        setDisciplinas(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Ocorreu um erro.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchDisciplinas();
   }, []);
 
-  const renderContent = () => {
-    if (isLoading || isAuthLoading) return <p>Carregando perguntas...</p>;
-    if (error) return <p>Erro: {error}</p>;
-    if (questions.length === 0) return <p>Ainda não há perguntas. Seja o primeiro a perguntar!</p>;
-
-    return questions.map((item, index) => (
-      <div key={item.id}>
-        <QuestionBlock 
-          item={item} 
-          onReplyPosted={fetchQuestions} 
-          onAuthRequired={() => setIsAuthModalOpen(true)}
-        />
-        {index < questions.length - 1 && <hr className="divider" />}
-      </div>
-    ));
-  };
-
   return (
-    <>
-      <main className="container">
-        <NewQuestionForm 
-          onQuestionAsked={fetchQuestions} 
-          onAuthRequired={() => setIsAuthModalOpen(true)}
-        />
-        
-        <hr className="divider" />
-        <h2 className="sectionTitle">Outros usuários já perguntaram....</h2>
-        <div className="qaFeed">{renderContent()}</div>
-      </main>
+    <main className="container selection-container">
+      <div className="selection-header">
+        <h1 className="selection-title">Explore o Conhecimento</h1>
+        <p className="selection-subtitle">
+          Selecione uma disciplina abaixo para ver as perguntas ou fazer uma nova.
+        </p>
+      </div>
 
-      <AuthModal 
-        isOpen={isAuthModalOpen} 
-        onClose={() => setIsAuthModalOpen(false)} 
-      />
-    </>
+      <div className="disciplinas-grid">
+        {isLoading ? (
+          Array.from({ length: 6 }).map((_, index) => <DisciplinaCardSkeleton key={index} />)
+        ) : error ? (
+          <p className="error-message">{error}</p>
+        ) : (
+          disciplinas.map((disciplina) => (
+            <Link
+              href={`/disciplinas/${disciplina.id}`}
+              key={disciplina.id}
+              className="disciplina-card"
+            >
+              <div className="disciplina-card-icon">
+                <BookIcon />
+              </div>
+              <span className="disciplina-card-title">{disciplina.nome}</span>
+            </Link>
+          ))
+        )}
+      </div>
+    </main>
   );
 }
