@@ -67,7 +67,7 @@ export default function Cadastro() {
 
     return (
         <section className="cadastro">
-            <main>
+            <main className='main-cadastro'>
                 <h1>Cadastre-se</h1>
 
                 {erro && <div className="mensagem erro">{erro}</div>}

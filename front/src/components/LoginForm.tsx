@@ -15,7 +15,7 @@ export default function LoginForm() {
 
   return (
     <section className='login'>
-      <main>
+      <main className='main-login'>
         <h1>Entrar</h1>
         <form onSubmit={handleSubmit(handleLogin)} noValidate>
           <label>

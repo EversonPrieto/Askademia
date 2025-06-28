@@ -4,11 +4,14 @@ body {
   background-color: #fff;
   color: #4b5563;
 }
-
-main {
-  max-width: 400px;
-  margin: 24px auto 0;
-  padding: 0 24px;
+.cadastro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.main-cadastro {
+  max-width: 100%;
 }
 
 h1 {
@@ -127,10 +130,8 @@ p.sign-in a {
   border: 1px solid #6ee7b7;
 }
 
-@media (max-width: 480px) {
-  main {
-    max-width: 100%;
-    margin: 24px 16px 0;
-    padding: 0 8px;
+@media (min-width: 480px) {
+  .main-cadastro {
+    width: 30%;
   }
 }

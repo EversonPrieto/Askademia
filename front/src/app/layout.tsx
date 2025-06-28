@@ -32,11 +32,6 @@ export default function RootLayout({
         
         <AuthProvider>
           <Header />
-          
-          {/*
-            A SOLUÇÃO ESTÁ AQUI:
-            Envolvemos o {children} com a tag <main>
-          */}
           <main className="main-content">
             {children}
           </main>
