@@ -9,12 +9,13 @@ import '../styles/header.css';
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user, logout } = useAuth();
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(true); // Para o header mobile
   const lastScrollY = useRef(0); 
 
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
+      // Lógica de visibilidade apenas para o header mobile
       if (currentScrollY <= 60) {
         setIsVisible(true);
       } 
@@ -35,14 +36,15 @@ export default function Header() {
   }, []); 
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
-  const handleLinkClick = () => setIsMenuOpen(false);
+  const handleLinkClick = () => setIsMenuOpen(false); // Fecha o menu mobile ao clicar em um link
 
   const handleLogout = () => {
-    handleLinkClick();
+    handleLinkClick(); // Fecha o menu mobile (se aberto)
     logout();
   };
 
-  const menuItems = user
+  // Define os itens do menu para ambos mobile e desktop
+  const navItems = user
     ? [{ label: 'Home', path: '/' }]
     : [
         { label: 'Home', path: '/' },
@@ -51,41 +53,81 @@ export default function Header() {
       ];
 
   return (
-    <header className={`header-container ${isVisible ? 'visible' : 'hidden'}`}>
-      <nav className="nav-bar">
-        <button onClick={toggleMenu} className="menuButton" aria-label="Abrir ou fechar menu">
-          <MenuIcon />
-        </button>
-        <Link href="/" className="nav-title-link">
-          <h1 className="nav-title">Askademia</h1>
-        </Link>
-      </nav>
+    <>
+      {/* 
+        Header para Mobile (será escondido no desktop via CSS) 
+        A lógica de 'isVisible' se aplica a este elemento.
+      */}
+      <header className={`mobile-header-container ${isVisible ? 'visible' : 'hidden'}`}>
+        <nav className="nav-bar">
+          <button onClick={toggleMenu} className="menuButton" aria-label="Abrir ou fechar menu">
+            <MenuIcon />
+          </button>
+          <Link href="/" className="nav-title-link">
+            <h1 className="nav-title">Askademia</h1>
+          </Link>
+        </nav>
 
-      {isMenuOpen && (
-        <div className="dropdownMenu">
+        {isMenuOpen && (
+          <div className="dropdownMenu">
+            {user && (
+              <div className="user-info">
+                <span>Bem-vindo, <strong>{user.nome}</strong>!</span>
+              </div>
+            )}
+            
+            {navItems.map((item) => (
+              <Link href={item.path} key={item.path} className="menuLink" onClick={handleLinkClick}>
+                {item.label}
+              </Link>
+            ))}
+
+            {user && (
+              <>
+                <hr className="menu-divider" />
+                <button onClick={handleLogout} className="menuLink logout-button">
+                  <LogoutIcon />
+                  Sair
+                </button>
+              </>
+            )}
+          </div>
+        )}
+      </header>
+
+      {/* 
+        Sidebar para Desktop (será escondida no mobile via CSS)
+        Esta sidebar é sempre visível no desktop e não tem a lógica de 'isVisible'.
+      */}
+      <aside className="desktop-sidebar">
+        <Link href="/" className="sidebar-title-link">
+          <h1 className="sidebar-title">Askademia</h1>
+        </Link>
+        
+        <nav className="sidebar-nav">
           {user && (
-            <div className="user-info">
+            <div className="sidebar-user-info">
               <span>Bem-vindo, <strong>{user.nome}</strong>!</span>
             </div>
           )}
-          
-          {menuItems.map((item) => (
-            <Link href={item.path} key={item.path} className="menuLink" onClick={handleLinkClick}>
+
+          {navItems.map((item) => (
+            <Link href={item.path} key={item.path} className="sidebar-link">
               {item.label}
             </Link>
           ))}
 
           {user && (
             <>
-              <hr className="menu-divider" />
-              <button onClick={handleLogout} className="menuLink logout-button">
+              <hr className="sidebar-divider" />
+              <button onClick={handleLogout} className="sidebar-logout-button">
                 <LogoutIcon />
                 Sair
               </button>
             </>
           )}
-        </div>
-      )}
-    </header>
+        </nav>
+      </aside>
+    </>
   );
 }
