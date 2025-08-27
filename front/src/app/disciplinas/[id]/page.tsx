@@ -9,8 +9,9 @@ import { TipoUsuario } from '@/utils/types/usuarios';
 import { OrangeCircleIcon, CommentIcon, ProfessorStarIcon, MonitorStarIcon } from '@/components/Icons';
 import AuthModal from '@/components/AuthModal';
 import '@/styles/home.css';
+import { QuestionBlock } from '@/components/Perguntas';
 
-const UserDisplay = ({ usuario }: { usuario: { nome: string; tipo: TipoUsuario } }) => {
+export const UserDisplay = ({ usuario }: { usuario: { nome: string; tipo: TipoUsuario } }) => {
   if (usuario.tipo === 'ALUNO') return <span>Aluno</span>;
   return (
     <>
@@ -37,7 +38,6 @@ const NewQuestionForm = ({ disciplinaId, onQuestionAsked, onAuthRequired }: { di
     }
     
     setIsSubmitting(true);
-    // A descrição é enviada como uma string vazia, como era originalmente
     const newQuestionData = { titulo: title, descricao: "", usuarioId: user.id, disciplinaId };
     
     try {
@@ -74,79 +74,6 @@ const NewQuestionForm = ({ disciplinaId, onQuestionAsked, onAuthRequired }: { di
       <button className="askButton" onClick={handleSubmit} disabled={isSubmitting}>
         {isSubmitting ? 'Enviando...' : 'Perguntar'}
       </button>
-    </div>
-  );
-};
-
-const QuestionBlock = ({ item, onReplyPosted, onAuthRequired }: { item: PerguntaI; onReplyPosted: () => void; onAuthRequired: () => void; }) => {
-  const [isReplying, setIsReplying] = useState(false);
-  const [replyText, setReplyText] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { user } = useAuth();
-
-  const rolePriority: Record<TipoUsuario, number> = { PROFESSOR: 3, MONITOR: 2, ALUNO: 1 };
-  const sortedAnswers = [...item.respostas].sort((a, b) => {
-    const priorityA = rolePriority[a.usuario.tipo] || 1;
-    const priorityB = rolePriority[b.usuario.tipo] || 1;
-    if (priorityA !== priorityB) return priorityB - priorityA;
-    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-  });
-
-  const handleToggleReply = () => {
-    if (!user) onAuthRequired();
-    else setIsReplying(true);
-  };
-
-  const handleSubmitReply = async () => {
-    if (!replyText.trim() || !user) return;
-    setIsSubmitting(true);
-    const replyData = { descricao: replyText, perguntaId: item.id, usuarioId: user.id };
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/respostas`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(replyData),
-      });
-
-      if (!response.ok) throw new Error('Erro ao enviar a resposta.');
-      
-      toast.success('Sua resposta foi enviada!');
-      setReplyText('');
-      setIsReplying(false);
-      onReplyPosted();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Não foi possível enviar a resposta.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="questionBlock">
-      {/* Exibição do autor da pergunta */}
-      <div className="questionMeta">
-        <OrangeCircleIcon />
-        <UserDisplay usuario={item.usuario} />
-      </div>
-
-      <div className="questionBox">
-        <span>{item.titulo}</span>
-        {item.respostas.length > 0 && <div className="responseCount"><CommentIcon /><span>{item.respostas.length} Respostas</span></div>}
-      </div>
-      
-      <div className="answersList">
-        {sortedAnswers.map((answer) => (
-          <div className="answerItem" key={answer.id}>
-            <div className="answerMeta"><OrangeCircleIcon /><UserDisplay usuario={answer.usuario} /></div>
-            <div className="answerBubble"><span>{answer.descricao}</span></div>
-          </div>
-        ))}
-      </div>
-      
-      <div className="replyAction">
-        {!isReplying && <button className="replyToggleButton" onClick={handleToggleReply}>Responder</button>}
-        {isReplying && user && <div className="replyForm"><textarea className="replyTextarea" rows={3} placeholder="Escreva sua resposta aqui..." value={replyText} onChange={(e) => setReplyText(e.target.value)} disabled={isSubmitting} /><button className="replySubmitButton" onClick={handleSubmitReply} disabled={isSubmitting}>{isSubmitting ? 'Enviando...' : 'Enviar Resposta'}</button></div>}
-      </div>
     </div>
   );
 };

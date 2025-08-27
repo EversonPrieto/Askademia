@@ -128,7 +128,7 @@
   align-items: center;
   background-color: var(--light-blue-bg);
   padding: 0.6rem 1rem;
-  border-radius: 999px;
+  border-radius: 1rem;
   margin-left: calc(24px + 0.75rem);
   color: var(--text-dark);
   font-size: 0.9rem;
