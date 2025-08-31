@@ -1,28 +1,22 @@
-'use client';
+'use client'
 
 import { useAuth } from "@/contexts/AuthContext";
-import { PerguntaI } from "@/utils/types/perguntas"; // Certifique-se que RespostaI está exportada aqui
+import { PerguntaI } from "@/utils/types/perguntas";
 import { TipoUsuario } from "@/utils/types/usuarios";
 import { useState } from "react";
 import { toast } from "sonner";
-// Crie um ícone de "Like" no seu arquivo de ícones
 import { OrangeCircleIcon, CommentIcon } from "./Icons";
 import { UserDisplay } from "@/app/disciplinas/[id]/page";
 import { RespostaI } from "@/utils/types/respostas";
 
-// --- NOVO SUB-COMPONENTE PARA CADA RESPOSTA ---
 const AnswerItem = ({ answer, onAuthRequired, onActionCompleted }: { answer: RespostaI, onAuthRequired: () => void, onActionCompleted: () => void }) => {
   const { user } = useAuth();
   
-  // Função auxiliar para encontrar o like do usuário atual
   const findUserLike = () => {
     if (!user || !answer.likes) return undefined;
-
     return answer.likes.find(like => like.usuarioId === user.id);
   };
 
-  // O estado inicial é definido verificando se o like foi encontrado.
-  // A conversão para booleano (!!) garante que o estado seja true/false.
   const [isLiked, setIsLiked] = useState(!!findUserLike());
   const [likeCount, setLikeCount] = useState(answer._count?.likes || 0);
   const [isSubmittingLike, setIsSubmittingLike] = useState(false);
@@ -39,8 +33,9 @@ const AnswerItem = ({ answer, onAuthRequired, onActionCompleted }: { answer: Res
     const method = isLiked ? 'DELETE' : 'POST';
     const originalLikedState = isLiked;
     const originalLikeCount = likeCount;
+    
     setIsLiked(!originalLikedState);
-    setLikeCount((prev: number) => originalLikedState ? prev - 1 : prev + 1);
+    setLikeCount((prev) => originalLikedState ? prev - 1 : prev + 1);
     
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/respostas/${answer.id}/like`, {
@@ -53,12 +48,8 @@ const AnswerItem = ({ answer, onAuthRequired, onActionCompleted }: { answer: Res
         throw new Error('Não foi possível processar o like.');
       }
       
-      // Sincroniza o estado com o backend após o sucesso
-      onActionCompleted();
-
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Ocorreu um erro.');
-      // Reverte a UI em caso de erro na API
       setIsLiked(originalLikedState);
       setLikeCount(originalLikeCount);
     } finally {
@@ -66,13 +57,18 @@ const AnswerItem = ({ answer, onAuthRequired, onActionCompleted }: { answer: Res
     }
   };
   
+  const bubbleClass = 
+    answer.usuario.tipo === 'PROFESSOR' ? 'professor' :
+    answer.usuario.tipo === 'MONITOR' ? 'monitor' :
+    '';
+
   return (
     <div className="answerItem" key={answer.id}>
       <div className="answerMeta">
         <OrangeCircleIcon />
         <UserDisplay usuario={answer.usuario} />
       </div>
-      <div className="answerBubble">
+      <div className={`answerBubble ${bubbleClass}`}>
         <span>{answer.descricao}</span>
         <div className="answerActions">
           <button 
@@ -95,26 +91,19 @@ const AnswerItem = ({ answer, onAuthRequired, onActionCompleted }: { answer: Res
   );
 };
 
-
-// --- COMPONENTE PRINCIPAL ATUALIZADO ---
 export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired }: { item: PerguntaI; onReplyPosted: () => void; onAuthRequired: () => void; }) => {
   const [isReplying, setIsReplying] = useState(false);
   const [replyText, setReplyText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { user } = useAuth();
 
-  const rolePriority: Record<TipoUsuario, number> = { PROFESSOR: 3, MONITOR: 2, ALUNO: 1 };
   const sortedAnswers = [...item.respostas].sort((a, b) => {
-    // Ordena por likes primeiro, depois por tipo de usuário
     const likesA = a._count?.likes || 0;
     const likesB = b._count?.likes || 0;
-    if (likesA !== likesB) return likesB - likesA;
-
-    const priorityA = rolePriority[a.usuario.tipo] || 1;
-    const priorityB = rolePriority[b.usuario.tipo] || 1;
-    if (priorityA !== priorityB) return priorityB - priorityA;
-    
-    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    if (likesA !== likesB) {
+      return likesB - likesA;
+    }
+    return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
   });
 
   const handleToggleReply = () => {
@@ -123,7 +112,6 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired }: { item: P
   };
 
   const handleSubmitReply = async () => {
-    // ... (nenhuma mudança nesta função)
     if (!replyText.trim() || !user) return;
     setIsSubmitting(true);
     const replyData = { descricao: replyText, perguntaId: item.id, usuarioId: user.id };
@@ -161,12 +149,11 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired }: { item: P
       
       <div className="answersList">
         {sortedAnswers.map((answer) => (
-          // Usando o novo componente para cada resposta
           <AnswerItem 
             key={answer.id}
             answer={answer}
             onAuthRequired={onAuthRequired}
-            onActionCompleted={onReplyPosted} // Reutilizando a função que já busca os dados novamente
+            onActionCompleted={onReplyPosted}
           />
         ))}
       </div>

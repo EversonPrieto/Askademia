@@ -15,6 +15,9 @@ const DisciplinaCardSkeleton = () => (
 
 export default function HomePage() {
   const [disciplinas, setDisciplinas] = useState<DisciplinaI[]>([]);
+  
+  const [searchTerm, setSearchTerm] = useState('');
+
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,13 +40,27 @@ export default function HomePage() {
     fetchDisciplinas();
   }, []);
 
+  const filteredDisciplinas = disciplinas.filter(disciplina =>
+    disciplina.nome.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <main className="container selection-container">
       <div className="selection-header">
         <h1 className="selection-title">Explore o Conhecimento</h1>
         <p className="selection-subtitle">
-          Selecione uma disciplina abaixo para ver as perguntas ou fazer uma nova.
+          Selecione uma disciplina abaixo ou use a busca para encontrar o que precisa.
         </p>
+      </div>
+
+      <div className="search-container">
+        <input
+          type="text"
+          className="search-input"
+          placeholder="Buscar por nome da disciplina..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
       </div>
 
       <div className="disciplinas-grid">
@@ -51,8 +68,8 @@ export default function HomePage() {
           Array.from({ length: 6 }).map((_, index) => <DisciplinaCardSkeleton key={index} />)
         ) : error ? (
           <p className="error-message">{error}</p>
-        ) : (
-          disciplinas.map((disciplina) => (
+        ) : filteredDisciplinas.length > 0 ? (
+          filteredDisciplinas.map((disciplina) => (
             <Link
               href={`/disciplinas/${disciplina.id}`}
               key={disciplina.id}
@@ -64,6 +81,10 @@ export default function HomePage() {
               <span className="disciplina-card-title">{disciplina.nome}</span>
             </Link>
           ))
+        ) : (
+          <p className="no-results-message">
+            Nenhuma disciplina encontrada para "{searchTerm}".
+          </p>
         )}
       </div>
     </main>
