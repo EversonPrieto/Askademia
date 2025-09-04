@@ -3,11 +3,12 @@ import { UsuarioI } from "./usuarios";
 export interface RespostaI {
   id: number;
   descricao: string;
-  createdAt: string; // ou Date
+  imagemUrl?: string;
+  createdAt: string; 
   usuario: UsuarioI;
-  likes: LikeI[]; // Array de quem curtiu
-  _count?: { // O '?' indica que pode não existir
-    likes: number; // A contagem de likes
+  likes: LikeI[]; 
+  _count?: { 
+    likes: number; 
   }
 }
 

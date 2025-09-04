@@ -1,13 +1,14 @@
 'use client'
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { PerguntaI } from '@/utils/types/perguntas';
 import { TipoUsuario } from '@/utils/types/usuarios';
-import { OrangeCircleIcon, CommentIcon, ProfessorStarIcon, MonitorStarIcon } from '@/components/Icons';
+import { OrangeCircleIcon, ProfessorStarIcon, MonitorStarIcon } from '@/components/Icons';
 import AuthModal from '@/components/AuthModal';
+import ImageModal from '@/components/ImageModal';
 import '@/styles/home.css';
 import { QuestionBlock } from '@/components/Perguntas';
 
@@ -24,8 +25,18 @@ export const UserDisplay = ({ usuario }: { usuario: { nome: string; tipo: TipoUs
 
 const NewQuestionForm = ({ disciplinaId, onQuestionAsked, onAuthRequired }: { disciplinaId: number; onQuestionAsked: () => void; onAuthRequired: () => void; }) => {
   const [title, setTitle] = useState('');
+  const [imagem, setImagem] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { user } = useAuth();
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setImagem(file);
+      setPreview(URL.createObjectURL(file));
+    }
+  };
 
   const handleSubmit = async () => {
     if (!user) {
@@ -38,19 +49,28 @@ const NewQuestionForm = ({ disciplinaId, onQuestionAsked, onAuthRequired }: { di
     }
     
     setIsSubmitting(true);
-    const newQuestionData = { titulo: title, descricao: "", usuarioId: user.id, disciplinaId };
+    
+    const formData = new FormData();
+    formData.append('titulo', title);
+    formData.append('descricao', "");
+    formData.append('usuarioId', String(user.id));
+    formData.append('disciplinaId', String(disciplinaId));
+    if (imagem) {
+      formData.append('imagem', imagem);
+    }
     
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/perguntas`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newQuestionData),
+        body: formData,
       });
 
       if (!response.ok) throw new Error('Erro ao enviar a pergunta.');
       
       toast.success('Sua pergunta foi enviada!');
       setTitle('');
+      setImagem(null);
+      setPreview(null);
       onQuestionAsked();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Não foi possível enviar a pergunta.');
@@ -60,20 +80,44 @@ const NewQuestionForm = ({ disciplinaId, onQuestionAsked, onAuthRequired }: { di
   };
 
   return (
-    <div className="questionInputWrapper">
-      <OrangeCircleIcon />
-      <input
-        type="text"
-        className="questionInput"
-        placeholder={user ? "Qual é a sua dúvida?" : "Faça login para perguntar"}
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
-        disabled={!user || isSubmitting}
-      />
-      <button className="askButton" onClick={handleSubmit} disabled={isSubmitting}>
-        {isSubmitting ? 'Enviando...' : 'Perguntar'}
-      </button>
+    <div className="newQuestionContainer">
+      <div className="questionInputWrapper">
+        <OrangeCircleIcon />
+        <input
+          type="text"
+          className="questionInput"
+          placeholder={user ? "Qual é a sua dúvida?" : "Faça login para perguntar"}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+          disabled={!user || isSubmitting}
+        />
+        
+        <label htmlFor="pergunta-imagem-upload" className="imageUploadButton" title="Anexar uma imagem">
+          🖼️
+        </label>
+        <input 
+          id="pergunta-imagem-upload"
+          type="file" 
+          accept="image/png, image/jpeg, image/gif"
+          onChange={handleImageChange}
+          style={{ display: 'none' }}
+          disabled={!user || isSubmitting}
+        />
+
+        <button className="askButton" onClick={handleSubmit} disabled={isSubmitting}>
+          {isSubmitting ? 'Enviando...' : 'Perguntar'}
+        </button>
+      </div>
+      
+      {preview && (
+        <div className="previewContainer">
+          <img src={preview} alt="Pré-visualização da imagem" className="imagePreview" />
+          <button onClick={() => { setImagem(null); setPreview(null); }} className="removeImageButton">
+            &times;
+          </button>
+        </div>
+      )}
     </div>
   );
 };
@@ -87,9 +131,11 @@ export default function ForumPorDisciplinaPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [viewingImageUrl, setViewingImageUrl] = useState<string | null>(null);
 
-  const fetchForumData = async () => {
+  const fetchForumData = useCallback(async () => {
     if (!disciplinaId) return;
+    
     setIsLoading(true);
     setError(null);
     try {
@@ -114,13 +160,11 @@ export default function ForumPorDisciplinaPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [disciplinaId]);
 
   useEffect(() => {
-    if (disciplinaId > 0) {
-      fetchForumData();
-    }
-  }, [disciplinaId]);
+    fetchForumData();
+  }, [fetchForumData]);
 
   const renderContent = () => {
     if (isLoading) return <p>Carregando fórum...</p>;
@@ -133,6 +177,7 @@ export default function ForumPorDisciplinaPage() {
           item={item} 
           onReplyPosted={fetchForumData} 
           onAuthRequired={() => setIsAuthModalOpen(true)}
+          onImageClick={setViewingImageUrl}
         />
         {index < questions.length - 1 && <hr className="divider" />}
       </div>
@@ -158,6 +203,11 @@ export default function ForumPorDisciplinaPage() {
       <AuthModal 
         isOpen={isAuthModalOpen} 
         onClose={() => setIsAuthModalOpen(false)} 
+      />
+
+      <ImageModal 
+        imageUrl={viewingImageUrl}
+        onClose={() => setViewingImageUrl(null)}
       />
     </>
   );

@@ -5,6 +5,7 @@ export interface PerguntaI {
   id: number;
   titulo: string;
   descricao: string;
+  imagemUrl?: string;
   createdAt: string;
   usuario: {
     tipo: TipoUsuario;

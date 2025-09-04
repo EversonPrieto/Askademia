@@ -5,11 +5,12 @@ import { PerguntaI } from "@/utils/types/perguntas";
 import { TipoUsuario } from "@/utils/types/usuarios";
 import { useState } from "react";
 import { toast } from "sonner";
-import { OrangeCircleIcon, CommentIcon } from "./Icons";
+import { OrangeCircleIcon, CommentIcon, AttachmentIcon } from "./Icons";
 import { UserDisplay } from "@/app/disciplinas/[id]/page";
 import { RespostaI } from "@/utils/types/respostas";
 
-const AnswerItem = ({ answer, onAuthRequired, onActionCompleted }: { answer: RespostaI, onAuthRequired: () => void, onActionCompleted: () => void }) => {
+
+const AnswerItem = ({ answer, onAuthRequired, onImageClick }: { answer: RespostaI, onAuthRequired: () => void, onImageClick: (url: string) => void }) => {
   const { user } = useAuth();
   
   const findUserLike = () => {
@@ -29,7 +30,6 @@ const AnswerItem = ({ answer, onAuthRequired, onActionCompleted }: { answer: Res
     if (isSubmittingLike) return;
 
     setIsSubmittingLike(true);
-
     const method = isLiked ? 'DELETE' : 'POST';
     const originalLikedState = isLiked;
     const originalLikeCount = likeCount;
@@ -43,11 +43,7 @@ const AnswerItem = ({ answer, onAuthRequired, onActionCompleted }: { answer: Res
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ usuarioId: user.id }),
       });
-
-      if (!response.ok) {
-        throw new Error('Não foi possível processar o like.');
-      }
-      
+      if (!response.ok) throw new Error('Não foi possível processar o like.');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Ocorreu um erro.');
       setIsLiked(originalLikedState);
@@ -59,8 +55,7 @@ const AnswerItem = ({ answer, onAuthRequired, onActionCompleted }: { answer: Res
   
   const bubbleClass = 
     answer.usuario.tipo === 'PROFESSOR' ? 'professor' :
-    answer.usuario.tipo === 'MONITOR' ? 'monitor' :
-    '';
+    answer.usuario.tipo === 'MONITOR' ? 'monitor' : '';
 
   return (
     <div className="answerItem" key={answer.id}>
@@ -69,7 +64,15 @@ const AnswerItem = ({ answer, onAuthRequired, onActionCompleted }: { answer: Res
         <UserDisplay usuario={answer.usuario} />
       </div>
       <div className={`answerBubble ${bubbleClass}`}>
-        <span>{answer.descricao}</span>
+        <div className="answerContent">
+          <span>{answer.descricao}</span>
+          {answer.imagemUrl && (
+            <button className="attachment-button" onClick={() => onImageClick(answer.imagemUrl!)}>
+              <AttachmentIcon />
+              Ver Anexo
+            </button>
+          )}
+        </div>
         <div className="answerActions">
           <button 
             onClick={handleLikeToggle} 
@@ -91,20 +94,29 @@ const AnswerItem = ({ answer, onAuthRequired, onActionCompleted }: { answer: Res
   );
 };
 
-export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired }: { item: PerguntaI; onReplyPosted: () => void; onAuthRequired: () => void; }) => {
+
+export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClick }: { item: PerguntaI; onReplyPosted: () => void; onAuthRequired: () => void; onImageClick: (url: string) => void; }) => {
   const [isReplying, setIsReplying] = useState(false);
   const [replyText, setReplyText] = useState('');
+  const [imagem, setImagem] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { user } = useAuth();
 
   const sortedAnswers = [...item.respostas].sort((a, b) => {
     const likesA = a._count?.likes || 0;
     const likesB = b._count?.likes || 0;
-    if (likesA !== likesB) {
-      return likesB - likesA;
-    }
+    if (likesA !== likesB) return likesB - likesA;
     return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
   });
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setImagem(file);
+      setPreview(URL.createObjectURL(file));
+    }
+  };
 
   const handleToggleReply = () => {
     if (!user) onAuthRequired();
@@ -112,20 +124,32 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired }: { item: P
   };
 
   const handleSubmitReply = async () => {
-    if (!replyText.trim() || !user) return;
+    if (!replyText.trim() || !user) {
+      toast.error('A descrição da resposta é obrigatória.');
+      return;
+    }
     setIsSubmitting(true);
-    const replyData = { descricao: replyText, perguntaId: item.id, usuarioId: user.id };
+    
+    const formData = new FormData();
+    formData.append('descricao', replyText);
+    formData.append('perguntaId', String(item.id));
+    formData.append('usuarioId', String(user.id));
+    if (imagem) {
+      formData.append('imagem', imagem);
+    }
+    
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/respostas`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(replyData),
+        body: formData,
       });
 
       if (!response.ok) throw new Error('Erro ao enviar a resposta.');
       
       toast.success('Sua resposta foi enviada!');
       setReplyText('');
+      setImagem(null);
+      setPreview(null);
       setIsReplying(false);
       onReplyPosted();
     } catch (err) {
@@ -143,7 +167,15 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired }: { item: P
       </div>
 
       <div className="questionBox">
-        <span>{item.titulo}</span>
+        <div className="questionContent">
+          <span>{item.titulo}</span>
+          {item.imagemUrl && (
+            <button className="attachment-button" onClick={() => onImageClick(item.imagemUrl!)}>
+              <AttachmentIcon />
+              Ver Anexo
+            </button>
+          )}
+        </div>
         {item.respostas.length > 0 && <div className="responseCount"><CommentIcon /><span>{item.respostas.length} Respostas</span></div>}
       </div>
       
@@ -153,14 +185,43 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired }: { item: P
             key={answer.id}
             answer={answer}
             onAuthRequired={onAuthRequired}
-            onActionCompleted={onReplyPosted}
+            onImageClick={onImageClick}
           />
         ))}
       </div>
       
       <div className="replyAction">
         {!isReplying && <button className="replyToggleButton" onClick={handleToggleReply}>Responder</button>}
-        {isReplying && user && <div className="replyForm"><textarea className="replyTextarea" rows={3} placeholder="Escreva sua resposta aqui..." value={replyText} onChange={(e) => setReplyText(e.target.value)} disabled={isSubmitting} /><button className="replySubmitButton" onClick={handleSubmitReply} disabled={isSubmitting}>{isSubmitting ? 'Enviando...' : 'Enviar Resposta'}</button></div>}
+        {isReplying && user && (
+          <div className="replyForm">
+            <textarea 
+              className="replyTextarea" 
+              rows={3} 
+              placeholder="Escreva sua resposta aqui..." 
+              value={replyText} 
+              onChange={(e) => setReplyText(e.target.value)} 
+              disabled={isSubmitting} 
+            />
+            {preview && (
+              <div className="previewContainer">
+                <img src={preview} alt="Pré-visualização da imagem" className="imagePreview" />
+                <button onClick={() => { setImagem(null); setPreview(null); }} className="removeImageButton">&times;</button>
+              </div>
+            )}
+            <div className="replyFormActions">
+              <label htmlFor={`resposta-imagem-upload-${item.id}`} className="imageUploadButton" title="Anexar uma imagem">🖼️</label>
+              <input 
+                id={`resposta-imagem-upload-${item.id}`}
+                type="file" 
+                accept="image/png, image/jpeg, image/gif"
+                onChange={handleImageChange}
+                style={{ display: 'none' }}
+                disabled={isSubmitting}
+              />
+              <button className="replySubmitButton" onClick={handleSubmitReply} disabled={isSubmitting}>{isSubmitting ? 'Enviando...' : 'Enviar Resposta'}</button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
