@@ -122,6 +122,7 @@ const NewQuestionForm = ({ disciplinaId, onQuestionAsked, onAuthRequired }: { di
   );
 };
 
+
 export default function ForumPorDisciplinaPage() {
   const params = useParams();
   const disciplinaId = Number(params.id);
@@ -132,6 +133,7 @@ export default function ForumPorDisciplinaPage() {
   const [error, setError] = useState<string | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [viewingImageUrl, setViewingImageUrl] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const fetchForumData = useCallback(async () => {
     if (!disciplinaId) return;
@@ -151,8 +153,6 @@ export default function ForumPorDisciplinaPage() {
       const disciplinaData = await disciplinaRes.json();
       const perguntasData: PerguntaI[] = await perguntasRes.json();
       
-      perguntasData.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-      
       setDisciplinaNome(disciplinaData.nome);
       setQuestions(perguntasData);
     } catch (err) {
@@ -166,12 +166,17 @@ export default function ForumPorDisciplinaPage() {
     fetchForumData();
   }, [fetchForumData]);
 
+  const filteredQuestions = questions
+    .filter(q => q.titulo.toLowerCase().includes(searchTerm.toLowerCase()))
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
   const renderContent = () => {
     if (isLoading) return <p>Carregando fórum...</p>;
     if (error) return <p>Erro: {error}</p>;
     if (questions.length === 0) return <p>Ainda não há perguntas nesta disciplina. Seja o primeiro a perguntar!</p>;
+    if (filteredQuestions.length === 0) return <p>Nenhuma pergunta encontrada para "{searchTerm}".</p>;
 
-    return questions.map((item, index) => (
+    return filteredQuestions.map((item, index) => (
       <div key={item.id}>
         <QuestionBlock 
           item={item} 
@@ -179,7 +184,7 @@ export default function ForumPorDisciplinaPage() {
           onAuthRequired={() => setIsAuthModalOpen(true)}
           onImageClick={setViewingImageUrl}
         />
-        {index < questions.length - 1 && <hr className="divider" />}
+        {index < filteredQuestions.length - 1 && <hr className="divider" />}
       </div>
     ));
   };
@@ -197,6 +202,17 @@ export default function ForumPorDisciplinaPage() {
         
         <hr className="divider" />
         <h2 className="sectionTitle">Outros usuários já perguntaram....</h2>
+
+        <div className="search-container-forum">
+          <input
+            type="text"
+            className="search-input-forum"
+            placeholder="Buscar pergunta nesta disciplina..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        
         <div className="qaFeed">{renderContent()}</div>
       </main>
 

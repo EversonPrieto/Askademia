@@ -679,3 +679,23 @@
   justify-content: center;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 }
+
+.search-container-forum {
+  margin-bottom: 1.5rem; 
+  position: relative;
+}
+
+.search-input-forum {
+  width: 100%;
+  padding: 0.8rem 1.2rem;
+  font-size: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px; 
+  transition: all 0.2s ease;
+}
+
+.search-input-forum:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+}

@@ -9,15 +9,10 @@ import { toast } from 'sonner';
 import '@/styles/perfil.css';
 
 interface MinhaPergunta extends PerguntaI {
-  disciplina: { nome: string };
   disciplinaId: number;
+  disciplina: { nome: string };
   _count: { respostas: number };
 }
-
-const capitalize = (s: string) => {
-  if (!s) return '';
-  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
-};
 
 export default function PerfilPage() {
   const router = useRouter();
@@ -25,11 +20,11 @@ export default function PerfilPage() {
   
   const [minhasPerguntas, setMinhasPerguntas] = useState<MinhaPergunta[]>([]);
   const [isQuestionsLoading, setIsQuestionsLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     if (!isAuthLoading) {
       if (!user) {
-        toast.error("Você precisa estar logado para ver esta página.");
         router.replace('/login');
       } else {
         const fetchMinhasPerguntas = async () => {
@@ -51,15 +46,16 @@ export default function PerfilPage() {
     }
   }, [user, isAuthLoading, router]);
 
+  const filteredPerguntas = minhasPerguntas.filter(pergunta =>
+    pergunta.titulo.toLowerCase().includes(searchTerm.toLowerCase())
+  );
   if (isAuthLoading || !user) {
     return (
-      <main className="perfil-container" style={{ textAlign: 'center' }}>
+      <main className="perfil-container">
         <p>Carregando perfil...</p>
       </main>
     );
   }
-
-  const badgeClass = user.tipo.toLowerCase();
 
   return (
     <main className="perfil-container">
@@ -75,7 +71,6 @@ export default function PerfilPage() {
           <div className="perfil-details">
             <h2 className="nome">{user.nome}</h2>
             <p className="email">{user.email}</p>
-
             <span className={`perfil-tipo ${user.tipo.toLowerCase()}`}>
               {user.tipo.toLowerCase()}
             </span>
@@ -85,11 +80,22 @@ export default function PerfilPage() {
 
       <section>
         <h2 className="perfil-section-title">Minhas Perguntas</h2>
+        
+        <div className="search-container-perfil">
+          <input
+            type="text"
+            className="search-input-perfil"
+            placeholder="Buscar perguntas feitas..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+
         {isQuestionsLoading ? (
           <p>Carregando suas perguntas...</p>
-        ) : minhasPerguntas.length > 0 ? (
+        ) : filteredPerguntas.length > 0 ? (
           <ul className="minhas-perguntas-lista">
-            {minhasPerguntas.map(pergunta => (
+            {filteredPerguntas.map(pergunta => (
               <li key={pergunta.id}>
                 <Link href={`/disciplinas/${pergunta.disciplinaId}`} className="pergunta-item-link">
                   <h3 className="pergunta-item-header">{pergunta.titulo}</h3>
@@ -102,7 +108,12 @@ export default function PerfilPage() {
             ))}
           </ul>
         ) : (
-          <p>Você ainda não fez nenhuma pergunta.</p>
+          <p>
+            {searchTerm
+              ? `Nenhuma pergunta encontrada para "${searchTerm}".`
+              : "Você ainda não fez nenhuma pergunta."
+            }
+          </p>
         )}
       </section>
     </main>

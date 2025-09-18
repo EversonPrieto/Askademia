@@ -1,16 +1,16 @@
 .perfil-container {
   max-width: 900px;
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: 1.5rem 1rem;
 }
 
 .perfil-header {
-  margin-bottom: 2.5rem;
+  margin-bottom: 2rem;
 }
 
 .perfil-title {
   font-family: var(--font-inknut), serif;
-  font-size: 2.25rem;
+  font-size: 1.75rem;
   font-weight: 300;
   color: #333;
 }
@@ -19,50 +19,81 @@
   background-color: white;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 1.5rem 2rem;
+  padding: 1.5rem;
   margin-bottom: 2.5rem;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
 .perfil-card-info {
   display: flex;
+  flex-direction: column; 
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem;
+  text-align: center;
 }
 
 .perfil-avatar {
-  width: 72px;
-  height: 72px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   background-color: #007bff;
   color: white;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2rem;
+  font-size: 1.75rem;
   font-weight: bold;
   flex-shrink: 0;
 }
 
 .perfil-details .nome {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: bold;
   color: #1f2937;
 }
 
 .perfil-details .email {
-  font-size: 1rem;
+  font-size: 0.9rem;
   color: #666;
 }
 
+.perfil-tipo {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: bold;
+  border-radius: 999px;
+  text-transform: capitalize;
+}
+
+.perfil-tipo.aluno { background-color: #e0f2fe; color: #0c82d4; }
+.perfil-tipo.monitor { background-color: #dcfce7; color: #16a34a; }
+.perfil-tipo.professor { background-color: #fef9c3; color: #ca8a04; }
+
 .perfil-section-title {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: bold;
   color: #1f2937;
   margin-bottom: 1.5rem;
   border-bottom: 2px solid #e5e7eb;
   padding-bottom: 0.5rem;
 }
+
+.search-container-perfil {
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+
+.search-input-perfil {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+.search-input-perfil:focus { outline: none; border-color: #007bff; box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15); }
 
 .minhas-perguntas-lista {
   list-style: none;
@@ -78,20 +109,15 @@
   background-color: white;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
-  padding: 1rem 1.5rem;
+  padding: 1rem;
   text-decoration: none;
   color: inherit;
   transition: all 0.2s ease;
 }
-
-.pergunta-item-link:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
-  border-color: #007bff;
-}
+.pergunta-item-link:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08); border-color: #007bff; }
 
 .pergunta-item-header {
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: bold;
   color: #1f2937;
   margin-bottom: 0.5rem;
@@ -99,33 +125,59 @@
 
 .pergunta-item-meta {
   display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  font-size: 0.85rem;
+  flex-direction: column; 
+  align-items: flex-start;
+  gap: 0.25rem;
+  font-size: 0.8rem;
   color: #666;
 }
 
-.perfil-tipo {
-  display: inline-block;
-  margin-top: 0.5rem;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.8rem;
-  font-weight: bold;
-  border-radius: 999px;
-  text-transform: capitalize; 
-}
+@media (min-width: 768px) {
+  .perfil-container {
+    padding: 2rem;
+  }
 
-.perfil-tipo.aluno {
-  background-color: #e0f2fe;
-  color: #0c82d4;
-}
+  .perfil-title {
+    font-size: 2.25rem;
+  }
 
-.perfil-tipo.monitor {
-  background-color: #dcfce7;
-  color: #16a34a;
-}
+  .perfil-card-info {
+    flex-direction: row;
+    align-items: center;
+    text-align: left; 
+    gap: 1.5rem;
+  }
 
-.perfil-tipo.professor {
-  background-color: #fef9c3;
-  color: #ca8a04;
+  .perfil-avatar {
+    width: 72px; 
+    height: 72px;
+    font-size: 2rem;
+  }
+
+  .perfil-details .nome {
+    font-size: 1.5rem;
+  }
+
+  .perfil-details .email {
+    font-size: 1rem;
+  }
+
+  .perfil-section-title {
+    font-size: 1.5rem;
+  }
+
+  .pergunta-item-link {
+    padding: 1rem 1.5rem;
+  }
+
+  .pergunta-item-header {
+    font-size: 1.1rem;
+  }
+
+  .pergunta-item-meta {
+    flex-direction: row; 
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.85rem;
+  }
 }
