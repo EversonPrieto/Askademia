@@ -70,7 +70,6 @@ export default function PrincipalPage() {
           questionCount: questions.length,
           answerCount: answers.length,
         });
-        // Pega as 5 perguntas mais recentes, assumindo que a API as retorna em ordem cronológica inversa
         setRecentQuestions(questions.slice(0, 5));
 
       } catch (error: any) {
@@ -84,7 +83,6 @@ export default function PrincipalPage() {
   }, []);
 
   return (
-    // Fundo da página principal com um tom de cinza claro
     <div className="bg-gray-50 min-h-full">
       <div className="container mx-auto px-4 py-24 sm:py-28">
         <div className="max-w-7xl mx-auto">

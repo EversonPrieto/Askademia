@@ -7,3 +7,13 @@ export interface PerguntaI {
     nome: string;
   };
 }
+
+export interface PerguntaAdminI {
+  id: number;
+  titulo: string;
+  createdAt: string;
+  disciplinaId: number;
+  usuario: {
+    nome: string;
+  } | null;
+}

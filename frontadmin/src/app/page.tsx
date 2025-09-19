@@ -67,8 +67,6 @@ export default function AdminLoginPage() {
           </h1>
           <p className="text-gray-600">Faça login para gerenciar o sistema</p>
         </div>
-
-        {/* Card de login com fundo sólido, alinhado com o design do dashboard */}
         <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-8">
           <form onSubmit={handleSubmit(verificaLogin)} noValidate>
             <div className="mb-5">

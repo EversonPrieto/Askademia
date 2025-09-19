@@ -4,13 +4,14 @@ import Cookies from "js-cookie";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { FiHelpCircle,FiMessageSquare , FiUsers, FiLogOut, FiGrid } from "react-icons/fi";
+import { FiHelpCircle,FiMessageSquare , FiUsers, FiLogOut, FiGrid, FiBookOpen } from "react-icons/fi";
 
 const menuItems = [
   { href: "/principal", label: "Visão Geral", icon: <FiGrid /> },
   { href: "/principal/usuarios", label: "Gerenciar Usuários", icon: <FiUsers /> },
   { href: "/principal/perguntas", label: "Gerenciar Perguntas", icon: <FiHelpCircle /> },
   { href: "/principal/respostas", label: "Gerenciar Respostas", icon: <FiMessageSquare /> },
+  { href: "/principal/disciplinas", label: "Gerenciar Disciplinas", icon: <FiBookOpen /> },
 ];
 
 export function MenuLateral() {
