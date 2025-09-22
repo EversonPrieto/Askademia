@@ -18,16 +18,18 @@ export default function LoginForm() {
       <main className='main-login'>
         <h1>Entrar</h1>
         <form onSubmit={handleSubmit(handleLogin)} noValidate>
+
           <label>
-            <i className="far fa-envelope" aria-hidden="true"></i>
+            <i className="fas fa-user" aria-hidden="true"></i>
             <input
-              type="email"
-              placeholder="Digite seu email"
+              type="text"
+              placeholder="Digite sua Matrícula ou CPF"
               required
-              aria-label="Digite seu email"
-              {...register("email", { required: true })}
+              aria-label="Digite sua Matrícula ou CPF"
+              {...register("identificador", { required: true })}
             />
           </label>
+
           <label>
             <i className="fas fa-lock" aria-hidden="true"></i>
             <input

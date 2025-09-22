@@ -9,6 +9,8 @@ export default function Cadastro() {
     const [usuario, setUsuario] = useState({
         nome: '',
         email: '',
+        matricula: '',
+        cpf: '',
         senha: '',
         confirmarSenha: '',
     });
@@ -20,7 +22,7 @@ export default function Cadastro() {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setUsuario((prev) => ({ ...prev, [name]: value }));
-        setErro(null); 
+        setErro(null);
         setSucesso(null);
     };
 
@@ -29,10 +31,15 @@ export default function Cadastro() {
         setErro(null);
         setSucesso(null);
 
-        const { nome, email, senha, confirmarSenha } = usuario;
+        const { nome, email, matricula, cpf, senha, confirmarSenha } = usuario;
 
         if (!nome || !email || !senha || !confirmarSenha) {
             setErro("Preencha todos os campos.");
+            return;
+        }
+
+        if (!matricula && !cpf) {
+            setErro("É necessário informar a Matrícula ou o CPF.");
             return;
         }
 
@@ -45,7 +52,7 @@ export default function Cadastro() {
             const response = await fetch('http://localhost:3004/usuarios', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ nome, email, senha }),
+                body: JSON.stringify({ nome, email, senha, matricula, cpf }),
             });
 
             const dados = await response.json();
@@ -97,6 +104,28 @@ export default function Cadastro() {
                             onChange={handleChange}
                             required
                             aria-label="Digite seu email"
+                        />
+                    </label>
+
+                    <label>
+                        <i className="fas fa-id-card" aria-hidden="true"></i>
+                        <input
+                            type="text"
+                            name="matricula"
+                            placeholder="Matrícula (opcional)"
+                            value={usuario.matricula}
+                            onChange={handleChange}
+                        />
+                    </label>
+
+                    <label>
+                        <i className="fas fa-address-card" aria-hidden="true"></i>
+                        <input
+                            type="text"
+                            name="cpf"
+                            placeholder="CPF (opcional)"
+                            value={usuario.cpf}
+                            onChange={handleChange}
                         />
                     </label>
 

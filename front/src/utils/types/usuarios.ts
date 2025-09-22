@@ -5,4 +5,6 @@ export interface UsuarioI {
   nome: string;
   email: string;
   tipo: TipoUsuario;
+  matricula?: string | null; 
+  cpf?: string | null;       
 }
