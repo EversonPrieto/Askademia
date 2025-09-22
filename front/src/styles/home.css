@@ -75,6 +75,27 @@
   color: var(--text-dark);
 }
 
+.questionActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.questionActions img {
+  width: 16px;
+  height: 16px;
+  max-width: 16px;
+  min-height: 16px;
+  max-height: 16px;
+  min-width: 16px;
+}
+
+.questionContent {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+
 .questionMeta {
   display: flex;
   align-items: center;
@@ -411,9 +432,6 @@
   }
 
   .questionBox {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
     padding: 1rem 1.5rem;
     font-size: 1.25rem;
   }

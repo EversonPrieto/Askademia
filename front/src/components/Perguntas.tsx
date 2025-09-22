@@ -12,7 +12,7 @@ import { RespostaI } from "@/utils/types/respostas";
 
 const AnswerItem = ({ answer, onAuthRequired, onImageClick }: { answer: RespostaI, onAuthRequired: () => void, onImageClick: (url: string) => void }) => {
   const { user } = useAuth();
-  
+
   const findUserLike = () => {
     if (!user || !answer.likes) return undefined;
     return answer.likes.find(like => like.usuarioId === user.id);
@@ -33,10 +33,10 @@ const AnswerItem = ({ answer, onAuthRequired, onImageClick }: { answer: Resposta
     const method = isLiked ? 'DELETE' : 'POST';
     const originalLikedState = isLiked;
     const originalLikeCount = likeCount;
-    
+
     setIsLiked(!originalLikedState);
     setLikeCount((prev) => originalLikedState ? prev - 1 : prev + 1);
-    
+
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/respostas/${answer.id}/like`, {
         method,
@@ -52,10 +52,10 @@ const AnswerItem = ({ answer, onAuthRequired, onImageClick }: { answer: Resposta
       setIsSubmittingLike(false);
     }
   };
-  
-  const bubbleClass = 
+
+  const bubbleClass =
     answer.usuario.tipo === 'PROFESSOR' ? 'professor' :
-    answer.usuario.tipo === 'MONITOR' ? 'monitor' : '';
+      answer.usuario.tipo === 'MONITOR' ? 'monitor' : '';
 
   return (
     <div className="answerItem" key={answer.id}>
@@ -74,16 +74,16 @@ const AnswerItem = ({ answer, onAuthRequired, onImageClick }: { answer: Resposta
           )}
         </div>
         <div className="answerActions">
-          <button 
-            onClick={handleLikeToggle} 
-            disabled={!user || isSubmittingLike} 
+          <button
+            onClick={handleLikeToggle}
+            disabled={!user || isSubmittingLike}
             className={`likeButton ${isLiked ? 'liked' : ''}`}
             aria-label="Curtir"
           >
-            <img 
-              src={isLiked ? "/heart-fill.svg" : "/heart.svg"} 
-              alt="Ícone de coração" 
-              width="16" 
+            <img
+              src={isLiked ? "/heart-fill.svg" : "/heart.svg"}
+              alt="Ícone de coração"
+              width="16"
               height="16"
             />
           </button>
@@ -110,6 +110,47 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
     return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
   });
 
+  const findUserLikeOnQuestion = () => {
+    if (!user || !item.likes) return undefined;
+    return item.likes.find(like => like.usuarioId === user.id);
+  };
+
+  const [isQuestionLiked, setIsQuestionLiked] = useState(!!findUserLikeOnQuestion());
+  const [questionLikeCount, setQuestionLikeCount] = useState(item._count?.likes || 0);
+  const [isSubmittingQuestionLike, setIsSubmittingQuestionLike] = useState(false);
+
+  const handleQuestionLikeToggle = async () => {
+    if (!user) {
+      onAuthRequired();
+      return;
+    }
+    if (isSubmittingQuestionLike) return;
+
+    setIsSubmittingQuestionLike(true);
+    const method = isQuestionLiked ? 'DELETE' : 'POST';
+    const originalLikedState = isQuestionLiked;
+    const originalLikeCount = questionLikeCount;
+
+    setIsQuestionLiked(!originalLikedState);
+    setQuestionLikeCount((prev) => originalLikedState ? prev - 1 : prev + 1);
+
+    try {
+      // A URL agora aponta para o endpoint de likes de PERGUNTAS
+      const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/perguntas/${item.id}/like`, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuarioId: user.id }),
+      });
+      if (!response.ok) throw new Error('Não foi possível curtir a pergunta.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Ocorreu um erro.');
+      setIsQuestionLiked(originalLikedState);
+      setQuestionLikeCount(originalLikeCount);
+    } finally {
+      setIsSubmittingQuestionLike(false);
+    }
+  };
+
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
@@ -129,7 +170,7 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
       return;
     }
     setIsSubmitting(true);
-    
+
     const formData = new FormData();
     formData.append('descricao', replyText);
     formData.append('perguntaId', String(item.id));
@@ -137,7 +178,7 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
     if (imagem) {
       formData.append('imagem', imagem);
     }
-    
+
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/respostas`, {
         method: 'POST',
@@ -145,7 +186,7 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
       });
 
       if (!response.ok) throw new Error('Erro ao enviar a resposta.');
-      
+
       toast.success('Sua resposta foi enviada!');
       setReplyText('');
       setImagem(null);
@@ -175,13 +216,29 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
               Ver Anexo
             </button>
           )}
+          <div className="questionActions">
+            <button
+              onClick={handleQuestionLikeToggle}
+              disabled={!user || isSubmittingQuestionLike}
+              className={`likeButton ${isQuestionLiked ? 'liked' : ''}`}
+              aria-label="Curtir Pergunta"
+            >
+              <img
+                src={isQuestionLiked ? "/heart-fill.svg" : "/heart.svg"}
+                alt="Ícone de coração"
+                width="16px"
+                height="16px"
+              />
+            </button>
+            <span>{questionLikeCount}</span>
+          </div>
         </div>
         {item.respostas.length > 0 && <div className="responseCount"><CommentIcon /><span>{item.respostas.length} Respostas</span></div>}
       </div>
-      
+
       <div className="answersList">
         {sortedAnswers.map((answer) => (
-          <AnswerItem 
+          <AnswerItem
             key={answer.id}
             answer={answer}
             onAuthRequired={onAuthRequired}
@@ -189,18 +246,18 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
           />
         ))}
       </div>
-      
+
       <div className="replyAction">
         {!isReplying && <button className="replyToggleButton" onClick={handleToggleReply}>Responder</button>}
         {isReplying && user && (
           <div className="replyForm">
-            <textarea 
-              className="replyTextarea" 
-              rows={3} 
-              placeholder="Escreva sua resposta aqui..." 
-              value={replyText} 
-              onChange={(e) => setReplyText(e.target.value)} 
-              disabled={isSubmitting} 
+            <textarea
+              className="replyTextarea"
+              rows={3}
+              placeholder="Escreva sua resposta aqui..."
+              value={replyText}
+              onChange={(e) => setReplyText(e.target.value)}
+              disabled={isSubmitting}
             />
             {preview && (
               <div className="previewContainer">
@@ -210,9 +267,9 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
             )}
             <div className="replyFormActions">
               <label htmlFor={`resposta-imagem-upload-${item.id}`} className="imageUploadButton" title="Anexar uma imagem">🖼️</label>
-              <input 
+              <input
                 id={`resposta-imagem-upload-${item.id}`}
-                type="file" 
+                type="file"
                 accept="image/png, image/jpeg, image/gif"
                 onChange={handleImageChange}
                 style={{ display: 'none' }}

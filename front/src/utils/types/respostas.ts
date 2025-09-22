@@ -1,20 +1,14 @@
 import { UsuarioI } from "./usuarios";
+import { LikeRespostaI } from "./likes"; // Importação atualizada
 
 export interface RespostaI {
   id: number;
   descricao: string;
   imagemUrl?: string;
-  createdAt: string; 
+  createdAt: string;
   usuario: UsuarioI;
-  likes: LikeI[]; 
-  _count?: { 
-    likes: number; 
+  likes: LikeRespostaI[]; // ATUALIZADO: Usa a interface mais específica
+  _count?: {
+    likes: number;
   }
-}
-
-export interface LikeI {
-  id: number;
-  usuarioId: number;
-  respostaId: number;
-  _count: number;
 }

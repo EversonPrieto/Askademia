@@ -1,3 +1,4 @@
+import { LikePerguntaI } from './likes'; 
 import type { RespostaI } from './respostas';
 import { TipoUsuario } from './usuarios';
 
@@ -12,5 +13,10 @@ export interface PerguntaI {
     id: number;
     nome: string;
   };
-  respostas: RespostaI[]; 
+  respostas: RespostaI[];
+  likes?: LikePerguntaI[]; 
+  _count?: {
+    respostas: number;    
+    likes: number;        
+  }
 }
