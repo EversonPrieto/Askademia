@@ -58,12 +58,12 @@ const AnswerItem = ({ answer, onAuthRequired, onImageClick, onActionCompleted }:
   };
 
   const handleDelete = async () => {
-    if (!user || !window.confirm("Tem certeza que deseja excluir sua resposta?")) return;
+    if (!user || !window.confirm("Tem certeza que deseja excluir esta resposta?")) return;
     const promise = () => new Promise(async (resolve, reject) => {
       const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/respostas/${answer.id}`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ usuarioId: user.id })
+        body: JSON.stringify({ usuarioId: user.id, usuarioTipo: user.tipo })
       });
       if (response.ok) {
         resolve("Resposta excluída!");
@@ -104,22 +104,32 @@ const AnswerItem = ({ answer, onAuthRequired, onImageClick, onActionCompleted }:
   const bubbleClass = 
     answer.usuario.tipo === 'PROFESSOR' ? 'professor' :
     answer.usuario.tipo === 'MONITOR' ? 'monitor' : '';
+  
+  const canDelete = user && (user.id === answer.usuario.id || user.tipo === 'PROFESSOR');
 
   return (
     <div className="answerItem" key={answer.id}>
       <div className="answerMeta">
         <OrangeCircleIcon />
         <UserDisplay usuario={answer.usuario} />
-        {user && user.id === answer.usuario.id && !isEditing && (
-          <div className="owner-actions">
+        <div className="owner-actions">
+          {user && user.id === answer.usuario.id && !isEditing && (
             <button title="Editar resposta" onClick={() => setIsEditing(true)} className="action-button edit-button"><FiEdit size={14} /></button>
+          )}
+          {canDelete && !isEditing && (
             <button title="Excluir resposta" onClick={handleDelete} className="action-button delete-button"><FiTrash2 size={14} /></button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
       <div className={`answerBubble ${bubbleClass}`}>
         {isEditing ? (
-          <div className="edit-form"><textarea className="edit-textarea" value={editedText} onChange={(e) => setEditedText(e.target.value)} rows={3} disabled={isSubmittingEdit} /><div className="edit-actions"><button onClick={() => { setIsEditing(false); setEditedText(answer.descricao); }} className="edit-button cancel" disabled={isSubmittingEdit}>Cancelar</button><button onClick={handleEdit} className="edit-button save" disabled={isSubmittingEdit}>{isSubmittingEdit ? 'Salvando...' : 'Salvar'}</button></div></div>
+          <div className="edit-form">
+            <textarea className="edit-textarea" value={editedText} onChange={(e) => setEditedText(e.target.value)} rows={3} disabled={isSubmittingEdit} />
+            <div className="edit-actions">
+              <button onClick={() => { setIsEditing(false); setEditedText(answer.descricao); }} className="edit-button cancel" disabled={isSubmittingEdit}>Cancelar</button>
+              <button onClick={handleEdit} className="edit-button save" disabled={isSubmittingEdit}>{isSubmittingEdit ? 'Salvando...' : 'Salvar'}</button>
+            </div>
+          </div>
         ) : (
           <>
             <div className="answerContent">
@@ -226,7 +236,7 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
       const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/perguntas/${item.id}`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ usuarioId: user.id })
+        body: JSON.stringify({ usuarioId: user.id, usuarioTipo: user.tipo })
       });
       if (response.ok) {
         resolve("Pergunta excluída!");
@@ -279,17 +289,21 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
     }
   };
 
+  const canDeleteQuestion = user && (user.id === item.usuario.id || user.tipo === 'PROFESSOR');
+
   return (
     <div className="questionBlock">
       <div className="questionMeta">
         <OrangeCircleIcon />
         <UserDisplay usuario={item.usuario} />
-        {user && user.id === item.usuario.id && !isEditing && (
-          <div className="owner-actions">
+        <div className="owner-actions">
+          {user && user.id === item.usuario.id && !isEditing && (
             <button title="Editar pergunta" onClick={() => setIsEditing(true)} className="action-button edit-button"><FiEdit size={14} /></button>
+          )}
+          {canDeleteQuestion && !isEditing && (
             <button title="Excluir pergunta" onClick={handleDeleteQuestion} className="action-button delete-button"><FiTrash2 size={14} /></button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
       
       <div className="questionBox">

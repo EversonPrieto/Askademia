@@ -44,12 +44,12 @@ export default function Header() {
 
 
   const navItems = user
-    ? [{ label: 'Home', path: '/' },
+    ? [{ label: 'Disciplinas', path: '/' },
       { label: 'Meu Perfil', path: '/perfil' },
     ]
     
     : [
-        { label: 'Home', path: '/' },
+        { label: 'Disciplinas', path: '/' },
         { label: 'Login', path: '/login' },
         { label: 'Cadastre-se', path: '/cadastro' },
       ];
