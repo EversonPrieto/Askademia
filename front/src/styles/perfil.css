@@ -9,8 +9,8 @@
 }
 
 .perfil-title {
-  font-family: var(--font-inknut), serif;
-  font-size: 1.75rem;
+  font-family: var(--font-inter), serif; 
+  font-size: 2rem;
   font-weight: 300;
   color: #333;
 }

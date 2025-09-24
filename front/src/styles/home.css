@@ -9,7 +9,7 @@
 .container {
   width: 100%;
   padding: 1.5rem 1rem;
-  font-family: sans-serif;
+  font-family: var(--font-inter), serif; 
 }
 
 .questionInputWrapper {
@@ -176,7 +176,7 @@
   padding: 0.75rem 1rem;
   border-radius: 1rem;
   border: 1px solid var(--border-color);
-  font-family: inherit;
+  font-family: var(--font-inter), serif; 
   font-size: 1rem;
   resize: vertical;
 }
@@ -314,7 +314,7 @@
 }
 
 .selection-title {
-  font-family: var(--font-inknut), serif;
+  font-family: var(--font-inter), serif; 
   font-size: 2.5rem;
   font-weight: 300;
   color: #333;
@@ -633,7 +633,7 @@
 
 
 .attachment-button {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
   background-color: #f0f0f0;
@@ -716,4 +716,107 @@
   outline: none;
   border-color: #007bff;
   box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+}
+
+.questionMeta, .answerMeta {
+  position: relative; 
+}
+
+.owner-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto; 
+}
+
+.action-button {
+  background: none;
+  border: 1px solid transparent;
+  padding: 4px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-light);
+  transition: all 0.2s;
+}
+
+.action-button.edit-button:hover {
+  background-color: #e0f2fe; 
+  color: #007bff;
+}
+
+.action-button.delete-button:hover {
+  background-color: #fee2e2; 
+  color: #ef4444;
+}
+
+.edit-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.edit-textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border-color);
+  font-family: var(--font-inter), serif; 
+  font-size: 0.9rem; 
+  resize: vertical;
+}
+
+.edit-textarea:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+.edit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end; 
+  gap: 0.5rem;
+}
+
+.edit-button {
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.edit-button.save {
+  background-color: #0e40c9; 
+  color: white;
+}
+.edit-button.save:hover {
+  background-color: #65a2ff;
+}
+
+.edit-button.cancel {
+  background-color: #f1f5f9; 
+  color: #4b5563;
+}
+.edit-button.cancel:hover {
+  background-color: #e2e8f0;
+}
+
+.show-more-button {
+  background: none;
+  border: none;
+  color: #007bff; 
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  margin-left: calc(24px + 0.75rem);
+}
+
+.show-more-button:hover {
+  text-decoration: underline;
 }

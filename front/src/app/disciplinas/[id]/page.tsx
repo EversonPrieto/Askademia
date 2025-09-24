@@ -122,7 +122,6 @@ const NewQuestionForm = ({ disciplinaId, onQuestionAsked, onAuthRequired }: { di
   );
 };
 
-
 export default function ForumPorDisciplinaPage() {
   const params = useParams();
   const disciplinaId = Number(params.id);
@@ -166,13 +165,14 @@ export default function ForumPorDisciplinaPage() {
     fetchForumData();
   }, [fetchForumData]);
 
-  const filteredQuestions = questions
-    .filter(q => q.titulo.toLowerCase().includes(searchTerm.toLowerCase()))
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const filteredQuestions = questions.filter(q => 
+    q.titulo.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   const renderContent = () => {
     if (isLoading) return <p>Carregando fórum...</p>;
     if (error) return <p>Erro: {error}</p>;
+    
     if (questions.length === 0) return <p>Ainda não há perguntas nesta disciplina. Seja o primeiro a perguntar!</p>;
     if (filteredQuestions.length === 0) return <p>Nenhuma pergunta encontrada para "{searchTerm}".</p>;
 
@@ -202,12 +202,12 @@ export default function ForumPorDisciplinaPage() {
         
         <hr className="divider" />
         <h2 className="sectionTitle">Outros usuários já perguntaram....</h2>
-
+        
         <div className="search-container-forum">
           <input
             type="text"
             className="search-input-forum"
-            placeholder="Buscar pergunta nesta disciplina..."
+            placeholder="Buscar pelo título da pergunta nesta disciplina..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />

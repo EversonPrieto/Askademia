@@ -3,16 +3,20 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { PerguntaI } from "@/utils/types/perguntas";
 import { TipoUsuario } from "@/utils/types/usuarios";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { OrangeCircleIcon, CommentIcon, AttachmentIcon } from "./Icons";
+import { FiEdit, FiTrash2 } from "react-icons/fi";
 import { UserDisplay } from "@/app/disciplinas/[id]/page";
 import { RespostaI } from "@/utils/types/respostas";
 
-
-const AnswerItem = ({ answer, onAuthRequired, onImageClick }: { answer: RespostaI, onAuthRequired: () => void, onImageClick: (url: string) => void }) => {
+const AnswerItem = ({ answer, onAuthRequired, onImageClick, onActionCompleted }: { answer: RespostaI, onAuthRequired: () => void, onImageClick: (url: string) => void, onActionCompleted: () => void }) => {
   const { user } = useAuth();
-
+  
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedText, setEditedText] = useState(answer.descricao);
+  const [isSubmittingEdit, setIsSubmittingEdit] = useState(false);
+  
   const findUserLike = () => {
     if (!user || !answer.likes) return undefined;
     return answer.likes.find(like => like.usuarioId === user.id);
@@ -22,21 +26,65 @@ const AnswerItem = ({ answer, onAuthRequired, onImageClick }: { answer: Resposta
   const [likeCount, setLikeCount] = useState(answer._count?.likes || 0);
   const [isSubmittingLike, setIsSubmittingLike] = useState(false);
 
-  const handleLikeToggle = async () => {
-    if (!user) {
-      onAuthRequired();
-      return;
-    }
-    if (isSubmittingLike) return;
+  useEffect(() => {
+    setIsLiked(!!findUserLike());
+    setLikeCount(answer._count?.likes || 0);
+  }, [answer.likes, answer._count?.likes, user]);
 
+  const handleEdit = async () => {
+    if (!user || !editedText.trim()) return;
+    setIsSubmittingEdit(true);
+    const promise = () => new Promise(async (resolve, reject) => {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/respostas/${answer.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuarioId: user.id, descricao: editedText })
+      });
+      if (response.ok) {
+        resolve("Resposta atualizada!");
+        onActionCompleted();
+        setIsEditing(false);
+      } else {
+        const errorData = await response.json();
+        reject(errorData.error || "Você não tem permissão para editar esta resposta.");
+      }
+    });
+    toast.promise(promise, {
+      loading: "Salvando alterações...",
+      success: (msg) => String(msg),
+      error: (err) => `Erro: ${err}`,
+      finally: () => setIsSubmittingEdit(false)
+    });
+  };
+
+  const handleDelete = async () => {
+    if (!user || !window.confirm("Tem certeza que deseja excluir sua resposta?")) return;
+    const promise = () => new Promise(async (resolve, reject) => {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/respostas/${answer.id}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuarioId: user.id })
+      });
+      if (response.ok) {
+        resolve("Resposta excluída!");
+        onActionCompleted();
+      } else {
+        const errorData = await response.json();
+        reject(errorData.error || "Você não tem permissão para excluir esta resposta.");
+      }
+    });
+    toast.promise(promise, { loading: "Excluindo...", success: (msg) => String(msg), error: (err) => `Erro: ${err}` });
+  };
+  
+  const handleLikeToggle = async () => {
+    if (!user) { onAuthRequired(); return; }
+    if (isSubmittingLike) return;
     setIsSubmittingLike(true);
     const method = isLiked ? 'DELETE' : 'POST';
     const originalLikedState = isLiked;
     const originalLikeCount = likeCount;
-
     setIsLiked(!originalLikedState);
     setLikeCount((prev) => originalLikedState ? prev - 1 : prev + 1);
-
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/respostas/${answer.id}/like`, {
         method,
@@ -52,56 +100,56 @@ const AnswerItem = ({ answer, onAuthRequired, onImageClick }: { answer: Resposta
       setIsSubmittingLike(false);
     }
   };
-
-  const bubbleClass =
+  
+  const bubbleClass = 
     answer.usuario.tipo === 'PROFESSOR' ? 'professor' :
-      answer.usuario.tipo === 'MONITOR' ? 'monitor' : '';
+    answer.usuario.tipo === 'MONITOR' ? 'monitor' : '';
 
   return (
     <div className="answerItem" key={answer.id}>
       <div className="answerMeta">
         <OrangeCircleIcon />
         <UserDisplay usuario={answer.usuario} />
+        {user && user.id === answer.usuario.id && !isEditing && (
+          <div className="owner-actions">
+            <button title="Editar resposta" onClick={() => setIsEditing(true)} className="action-button edit-button"><FiEdit size={14} /></button>
+            <button title="Excluir resposta" onClick={handleDelete} className="action-button delete-button"><FiTrash2 size={14} /></button>
+          </div>
+        )}
       </div>
       <div className={`answerBubble ${bubbleClass}`}>
-        <div className="answerContent">
-          <span>{answer.descricao}</span>
-          {answer.imagemUrl && (
-            <button className="attachment-button" onClick={() => onImageClick(answer.imagemUrl!)}>
-              <AttachmentIcon />
-              Ver Anexo
-            </button>
-          )}
-        </div>
-        <div className="answerActions">
-          <button
-            onClick={handleLikeToggle}
-            disabled={!user || isSubmittingLike}
-            className={`likeButton ${isLiked ? 'liked' : ''}`}
-            aria-label="Curtir"
-          >
-            <img
-              src={isLiked ? "/heart-fill.svg" : "/heart.svg"}
-              alt="Ícone de coração"
-              width="16"
-              height="16"
-            />
-          </button>
-          <span>{likeCount}</span>
-        </div>
+        {isEditing ? (
+          <div className="edit-form"><textarea className="edit-textarea" value={editedText} onChange={(e) => setEditedText(e.target.value)} rows={3} disabled={isSubmittingEdit} /><div className="edit-actions"><button onClick={() => { setIsEditing(false); setEditedText(answer.descricao); }} className="edit-button cancel" disabled={isSubmittingEdit}>Cancelar</button><button onClick={handleEdit} className="edit-button save" disabled={isSubmittingEdit}>{isSubmittingEdit ? 'Salvando...' : 'Salvar'}</button></div></div>
+        ) : (
+          <>
+            <div className="answerContent">
+              <span>{answer.descricao}</span>
+              {answer.imagemUrl && <button className="attachment-button" onClick={() => onImageClick(answer.imagemUrl!)}><AttachmentIcon />Ver Anexo</button>}
+            </div>
+            <div className="answerActions">
+              <button onClick={handleLikeToggle} disabled={!user || isSubmittingLike} className={`likeButton ${isLiked ? 'liked' : ''}`} aria-label="Curtir">
+                <img src={isLiked ? "/heart-fill.svg" : "/heart.svg"} alt="Ícone de coração" width="16" height="16"/>
+              </button>
+              <span>{likeCount}</span>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
 };
 
-
 export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClick }: { item: PerguntaI; onReplyPosted: () => void; onAuthRequired: () => void; onImageClick: (url: string) => void; }) => {
+  const { user } = useAuth();
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedTitle, setEditedTitle] = useState(item.titulo);
+  const [isSubmittingEdit, setIsSubmittingEdit] = useState(false);
   const [isReplying, setIsReplying] = useState(false);
   const [replyText, setReplyText] = useState('');
   const [imagem, setImagem] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { user } = useAuth();
+  const [isSubmittingReply, setIsSubmittingReply] = useState(false);
+  const [showAllAnswers, setShowAllAnswers] = useState(false);
 
   const sortedAnswers = [...item.respostas].sort((a, b) => {
     const likesA = a._count?.likes || 0;
@@ -109,33 +157,33 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
     if (likesA !== likesB) return likesB - likesA;
     return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
   });
-
+  
+  const answersToShow = showAllAnswers ? sortedAnswers : sortedAnswers.slice(0, 3);
+  
   const findUserLikeOnQuestion = () => {
     if (!user || !item.likes) return undefined;
     return item.likes.find(like => like.usuarioId === user.id);
   };
 
-  const [isQuestionLiked, setIsQuestionLiked] = useState(!!findUserLikeOnQuestion());
+  const [isQuestionLiked, setIsQuestionLiked] = useState(false);
   const [questionLikeCount, setQuestionLikeCount] = useState(item._count?.likes || 0);
   const [isSubmittingQuestionLike, setIsSubmittingQuestionLike] = useState(false);
+  
+  useEffect(() => {
+    setIsQuestionLiked(!!findUserLikeOnQuestion());
+    setQuestionLikeCount(item._count?.likes || 0);
+  }, [item.likes, item._count?.likes, user]);
 
   const handleQuestionLikeToggle = async () => {
-    if (!user) {
-      onAuthRequired();
-      return;
-    }
+    if (!user) { onAuthRequired(); return; }
     if (isSubmittingQuestionLike) return;
-
     setIsSubmittingQuestionLike(true);
     const method = isQuestionLiked ? 'DELETE' : 'POST';
     const originalLikedState = isQuestionLiked;
     const originalLikeCount = questionLikeCount;
-
     setIsQuestionLiked(!originalLikedState);
     setQuestionLikeCount((prev) => originalLikedState ? prev - 1 : prev + 1);
-
     try {
-      // A URL agora aponta para o endpoint de likes de PERGUNTAS
       const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/perguntas/${item.id}/like`, {
         method,
         headers: { 'Content-Type': 'application/json' },
@@ -149,6 +197,46 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
     } finally {
       setIsSubmittingQuestionLike(false);
     }
+  };
+
+  const handleEditQuestion = async () => {
+    if (!user || !editedTitle.trim()) return;
+    setIsSubmittingEdit(true);
+    const promise = () => new Promise(async (resolve, reject) => {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/perguntas/${item.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuarioId: user.id, titulo: editedTitle, descricao: item.descricao || "" })
+      });
+      if (response.ok) {
+        resolve("Pergunta atualizada!");
+        onReplyPosted();
+        setIsEditing(false);
+      } else {
+        const errorData = await response.json();
+        reject(errorData.error || "Você não tem permissão para editar esta pergunta.");
+      }
+    });
+    toast.promise(promise, { loading: "Salvando...", success: (msg) => String(msg), error: (err) => `Erro: ${err}`, finally: () => setIsSubmittingEdit(false) });
+  };
+
+  const handleDeleteQuestion = async () => {
+    if (!user || !window.confirm("Tem certeza que deseja excluir esta pergunta? Todas as respostas também serão removidas.")) return;
+    const promise = () => new Promise(async (resolve, reject) => {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/perguntas/${item.id}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuarioId: user.id })
+      });
+      if (response.ok) {
+        resolve("Pergunta excluída!");
+        onReplyPosted();
+      } else {
+        const errorData = await response.json();
+        reject(errorData.error || "Você não tem permissão para excluir esta pergunta.");
+      }
+    });
+    toast.promise(promise, { loading: "Excluindo...", success: (msg) => String(msg), error: (err) => `Erro: ${err}` });
   };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -169,24 +257,15 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
       toast.error('A descrição da resposta é obrigatória.');
       return;
     }
-    setIsSubmitting(true);
-
+    setIsSubmittingReply(true);
     const formData = new FormData();
     formData.append('descricao', replyText);
     formData.append('perguntaId', String(item.id));
     formData.append('usuarioId', String(user.id));
-    if (imagem) {
-      formData.append('imagem', imagem);
-    }
-
+    if (imagem) formData.append('imagem', imagem);
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/respostas`, {
-        method: 'POST',
-        body: formData,
-      });
-
+      const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/respostas`, { method: 'POST', body: formData });
       if (!response.ok) throw new Error('Erro ao enviar a resposta.');
-
       toast.success('Sua resposta foi enviada!');
       setReplyText('');
       setImagem(null);
@@ -196,7 +275,7 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Não foi possível enviar a resposta.');
     } finally {
-      setIsSubmitting(false);
+      setIsSubmittingReply(false);
     }
   };
 
@@ -205,77 +284,68 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
       <div className="questionMeta">
         <OrangeCircleIcon />
         <UserDisplay usuario={item.usuario} />
-      </div>
-
-      <div className="questionBox">
-        <div className="questionContent">
-          <span>{item.titulo}</span>
-          {item.imagemUrl && (
-            <button className="attachment-button" onClick={() => onImageClick(item.imagemUrl!)}>
-              <AttachmentIcon />
-              Ver Anexo
-            </button>
-          )}
-          <div className="questionActions">
-            <button
-              onClick={handleQuestionLikeToggle}
-              disabled={!user || isSubmittingQuestionLike}
-              className={`likeButton ${isQuestionLiked ? 'liked' : ''}`}
-              aria-label="Curtir Pergunta"
-            >
-              <img
-                src={isQuestionLiked ? "/heart-fill.svg" : "/heart.svg"}
-                alt="Ícone de coração"
-                width="16px"
-                height="16px"
-              />
-            </button>
-            <span>{questionLikeCount}</span>
+        {user && user.id === item.usuario.id && !isEditing && (
+          <div className="owner-actions">
+            <button title="Editar pergunta" onClick={() => setIsEditing(true)} className="action-button edit-button"><FiEdit size={14} /></button>
+            <button title="Excluir pergunta" onClick={handleDeleteQuestion} className="action-button delete-button"><FiTrash2 size={14} /></button>
           </div>
-        </div>
-        {item.respostas.length > 0 && <div className="responseCount"><CommentIcon /><span>{item.respostas.length} Respostas</span></div>}
+        )}
       </div>
-
+      
+      <div className="questionBox">
+        {isEditing ? (
+          <div className="edit-form">
+            <textarea className="edit-textarea" value={editedTitle} onChange={(e) => setEditedTitle(e.target.value)} rows={2} disabled={isSubmittingEdit} />
+            <div className="edit-actions">
+              <button onClick={() => { setIsEditing(false); setEditedTitle(item.titulo); }} className="edit-button cancel" disabled={isSubmittingEdit}>Cancelar</button>
+              <button onClick={handleEditQuestion} className="edit-button save" disabled={isSubmittingEdit}>{isSubmittingEdit ? 'Salvando...' : 'Salvar'}</button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="questionContent">
+              <span>{item.titulo}</span>
+              {item.imagemUrl && <button className="attachment-button" onClick={() => onImageClick(item.imagemUrl!)}><AttachmentIcon />Ver Anexo</button>}
+              <div className="questionActions">
+                <button onClick={handleQuestionLikeToggle} disabled={!user || isSubmittingQuestionLike} className={`likeButton ${isQuestionLiked ? 'liked' : ''}`} aria-label="Curtir Pergunta">
+                  <img src={isQuestionLiked ? "/heart-fill.svg" : "/heart.svg"} alt="Ícone de coração" width="16" height="16"/>
+                </button>
+                <span>{questionLikeCount}</span>
+              </div>
+            </div>
+            {item.respostas.length > 0 && <div className="responseCount"><CommentIcon /><span>{item._count?.respostas || item.respostas.length} Respostas</span></div>}
+          </>
+        )}
+      </div>
+      
       <div className="answersList">
-        {sortedAnswers.map((answer) => (
+        {answersToShow.map((answer) => (
           <AnswerItem
             key={answer.id}
             answer={answer}
             onAuthRequired={onAuthRequired}
             onImageClick={onImageClick}
+            onActionCompleted={onReplyPosted}
           />
         ))}
       </div>
 
+      {sortedAnswers.length > 3 && (
+        <button className="show-more-button" onClick={() => setShowAllAnswers(!showAllAnswers)}>
+          {showAllAnswers ? 'Ver menos' : `Ver mais ${sortedAnswers.length - 3} respostas...`}
+        </button>
+      )}
+      
       <div className="replyAction">
         {!isReplying && <button className="replyToggleButton" onClick={handleToggleReply}>Responder</button>}
         {isReplying && user && (
           <div className="replyForm">
-            <textarea
-              className="replyTextarea"
-              rows={3}
-              placeholder="Escreva sua resposta aqui..."
-              value={replyText}
-              onChange={(e) => setReplyText(e.target.value)}
-              disabled={isSubmitting}
-            />
-            {preview && (
-              <div className="previewContainer">
-                <img src={preview} alt="Pré-visualização da imagem" className="imagePreview" />
-                <button onClick={() => { setImagem(null); setPreview(null); }} className="removeImageButton">&times;</button>
-              </div>
-            )}
+            <textarea className="replyTextarea" rows={3} placeholder="Escreva sua resposta aqui..." value={replyText} onChange={(e) => setReplyText(e.target.value)} disabled={isSubmittingReply} />
+            {preview && <div className="previewContainer"><img src={preview} alt="Pré-visualização da imagem" className="imagePreview" /><button onClick={() => { setImagem(null); setPreview(null); }} className="removeImageButton">&times;</button></div>}
             <div className="replyFormActions">
               <label htmlFor={`resposta-imagem-upload-${item.id}`} className="imageUploadButton" title="Anexar uma imagem">🖼️</label>
-              <input
-                id={`resposta-imagem-upload-${item.id}`}
-                type="file"
-                accept="image/png, image/jpeg, image/gif"
-                onChange={handleImageChange}
-                style={{ display: 'none' }}
-                disabled={isSubmitting}
-              />
-              <button className="replySubmitButton" onClick={handleSubmitReply} disabled={isSubmitting}>{isSubmitting ? 'Enviando...' : 'Enviar Resposta'}</button>
+              <input id={`resposta-imagem-upload-${item.id}`} type="file" accept="image/png, image/jpeg, image/gif" onChange={handleImageChange} style={{ display: 'none' }} disabled={isSubmittingReply} />
+              <button className="replySubmitButton" onClick={handleSubmitReply} disabled={isSubmittingReply}>{isSubmittingReply ? 'Enviando...' : 'Enviar Resposta'}</button>
             </div>
           </div>
         )}

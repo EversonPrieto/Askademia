@@ -11,7 +11,7 @@ import '@/styles/perfil.css';
 interface MinhaPergunta extends PerguntaI {
   disciplinaId: number;
   disciplina: { nome: string };
-  _count: { respostas: number };
+  _count: { respostas: number; likes: number };
 }
 
 export default function PerfilPage() {
