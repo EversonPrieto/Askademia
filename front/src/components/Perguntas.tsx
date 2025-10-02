@@ -6,11 +6,11 @@ import { TipoUsuario } from "@/utils/types/usuarios";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { OrangeCircleIcon, CommentIcon, AttachmentIcon } from "./Icons";
-import { FiEdit, FiTrash2 } from "react-icons/fi";
+import { FiEdit, FiTrash2, FiFlag } from "react-icons/fi";
 import { UserDisplay } from "@/app/disciplinas/[id]/page";
 import { RespostaI } from "@/utils/types/respostas";
 
-const AnswerItem = ({ answer, onAuthRequired, onImageClick, onActionCompleted }: { answer: RespostaI, onAuthRequired: () => void, onImageClick: (url: string) => void, onActionCompleted: () => void }) => {
+const AnswerItem = ({ answer, onAuthRequired, onImageClick, onActionCompleted, onReport }: { answer: RespostaI, onAuthRequired: () => void, onImageClick: (url: string) => void, onActionCompleted: () => void, onReport: (type: 'resposta', id: number) => void }) => {
   const { user } = useAuth();
   
   const [isEditing, setIsEditing] = useState(false);
@@ -49,12 +49,7 @@ const AnswerItem = ({ answer, onAuthRequired, onImageClick, onActionCompleted }:
         reject(errorData.error || "Você não tem permissão para editar esta resposta.");
       }
     });
-    toast.promise(promise, {
-      loading: "Salvando alterações...",
-      success: (msg) => String(msg),
-      error: (err) => `Erro: ${err}`,
-      finally: () => setIsSubmittingEdit(false)
-    });
+    toast.promise(promise, { loading: "Salvando...", success: (msg) => String(msg), error: (err) => `Erro: ${err}`, finally: () => setIsSubmittingEdit(false) });
   };
 
   const handleDelete = async () => {
@@ -70,7 +65,7 @@ const AnswerItem = ({ answer, onAuthRequired, onImageClick, onActionCompleted }:
         onActionCompleted();
       } else {
         const errorData = await response.json();
-        reject(errorData.error || "Você não tem permissão para excluir esta resposta.");
+        reject(errorData.error || "Não foi possível excluir a resposta.");
       }
     });
     toast.promise(promise, { loading: "Excluindo...", success: (msg) => String(msg), error: (err) => `Erro: ${err}` });
@@ -119,37 +114,23 @@ const AnswerItem = ({ answer, onAuthRequired, onImageClick, onActionCompleted }:
           {canDelete && !isEditing && (
             <button title="Excluir resposta" onClick={handleDelete} className="action-button delete-button"><FiTrash2 size={14} /></button>
           )}
+          {user && user.id !== answer.usuario.id && (
+            <button title="Denunciar resposta" onClick={() => onReport('resposta', answer.id)} className="action-button report-button"><FiFlag size={14} /></button>
+          )}
         </div>
       </div>
       <div className={`answerBubble ${bubbleClass}`}>
         {isEditing ? (
-          <div className="edit-form">
-            <textarea className="edit-textarea" value={editedText} onChange={(e) => setEditedText(e.target.value)} rows={3} disabled={isSubmittingEdit} />
-            <div className="edit-actions">
-              <button onClick={() => { setIsEditing(false); setEditedText(answer.descricao); }} className="edit-button cancel" disabled={isSubmittingEdit}>Cancelar</button>
-              <button onClick={handleEdit} className="edit-button save" disabled={isSubmittingEdit}>{isSubmittingEdit ? 'Salvando...' : 'Salvar'}</button>
-            </div>
-          </div>
+          <div className="edit-form"><textarea className="edit-textarea" value={editedText} onChange={(e) => setEditedText(e.target.value)} rows={3} disabled={isSubmittingEdit} /><div className="edit-actions"><button onClick={() => { setIsEditing(false); setEditedText(answer.descricao); }} className="edit-button cancel" disabled={isSubmittingEdit}>Cancelar</button><button onClick={handleEdit} className="edit-button save" disabled={isSubmittingEdit}>{isSubmittingEdit ? 'Salvando...' : 'Salvar'}</button></div></div>
         ) : (
-          <>
-            <div className="answerContent">
-              <span>{answer.descricao}</span>
-              {answer.imagemUrl && <button className="attachment-button" onClick={() => onImageClick(answer.imagemUrl!)}><AttachmentIcon />Ver Anexo</button>}
-            </div>
-            <div className="answerActions">
-              <button onClick={handleLikeToggle} disabled={!user || isSubmittingLike} className={`likeButton ${isLiked ? 'liked' : ''}`} aria-label="Curtir">
-                <img src={isLiked ? "/heart-fill.svg" : "/heart.svg"} alt="Ícone de coração" width="16" height="16"/>
-              </button>
-              <span>{likeCount}</span>
-            </div>
-          </>
+          <><div className="answerContent"><span>{answer.descricao}</span>{answer.imagemUrl && <button className="attachment-button" onClick={() => onImageClick(answer.imagemUrl!)}><AttachmentIcon />Ver Anexo</button>}</div><div className="answerActions"><button onClick={handleLikeToggle} disabled={!user || isSubmittingLike} className={`likeButton ${isLiked ? 'liked' : ''}`} aria-label="Curtir"><img src={isLiked ? "/heart-fill.svg" : "/heart.svg"} alt="Ícone de coração" width="16" height="16"/></button><span>{likeCount}</span></div></>
         )}
       </div>
     </div>
   );
 };
 
-export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClick }: { item: PerguntaI; onReplyPosted: () => void; onAuthRequired: () => void; onImageClick: (url: string) => void; }) => {
+export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClick, onReport }: { item: PerguntaI; onReplyPosted: () => void; onAuthRequired: () => void; onImageClick: (url: string) => void; onReport: (type: 'pergunta' | 'resposta', id: number) => void; }) => {
   const { user } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [editedTitle, setEditedTitle] = useState(item.titulo);
@@ -248,7 +229,7 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
     });
     toast.promise(promise, { loading: "Excluindo...", success: (msg) => String(msg), error: (err) => `Erro: ${err}` });
   };
-
+  
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
@@ -303,6 +284,9 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
           {canDeleteQuestion && !isEditing && (
             <button title="Excluir pergunta" onClick={handleDeleteQuestion} className="action-button delete-button"><FiTrash2 size={14} /></button>
           )}
+          {user && user.id !== item.usuario.id && (
+            <button title="Denunciar pergunta" onClick={() => onReport('pergunta', item.id)} className="action-button report-button"><FiFlag size={14} /></button>
+          )}
         </div>
       </div>
       
@@ -340,6 +324,7 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
             onAuthRequired={onAuthRequired}
             onImageClick={onImageClick}
             onActionCompleted={onReplyPosted}
+            onReport={onReport}
           />
         ))}
       </div>
