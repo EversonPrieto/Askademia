@@ -4,10 +4,13 @@ import { useForm } from 'react-hook-form';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
 import '@/styles/login.css';
+import { useState } from 'react'; 
 
 export default function LoginForm() {
   const { register, handleSubmit } = useForm();
   const { login } = useAuth();
+
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async (data: any) => {
     await login(data);
@@ -29,21 +32,27 @@ export default function LoginForm() {
               {...register("identificador", { required: true })}
             />
           </label>
-
-          <label>
+          <label className="senha-label"> 
             <i className="fas fa-lock" aria-hidden="true"></i>
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               placeholder="Digite sua senha"
               required
               aria-label="Digite sua senha"
               {...register("senha", { required: true })}
             />
-            <button type="button" className="show-password" tabIndex={-1} aria-label="Mostrar senha">
-              <i className="far fa-eye"></i>
+            <button
+              type="button"
+              className="show-password"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+            >
+              <i className={showPassword ? "far fa-eye-slash" : "far fa-eye"}></i>
             </button>
           </label>
-          <div className="forgot-password">Esqueceu a senha?</div>
+          <Link href="/esqueci-senha" className="forgot-password">
+            Esqueci a senha?
+          </Link>
           <button type="submit" className="submit">Acessar</button>
         </form>
         <p className="register">
