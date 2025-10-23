@@ -17,23 +17,40 @@ export default function ItemPergunta({ pergunta, perguntas, setPerguntas }: Item
   
   async function handleExcluir() {
     const promise = () => new Promise(async (resolve, reject) => {
-      const token = Cookies.get("admin_logado_token");
-      if (!token) return reject("Token não encontrado. Faça login novamente.");
+      try {
+        const token = Cookies.get("admin_logado_token");
+        const adminId = Cookies.get("admin_logado_id");
+        const adminTipo = 'PROFESSOR';
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_URL_API}/perguntas/${pergunta.id}`,
-        {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
+        if (!token || !adminId) {
+          return reject("Sessão de admin inválida. Faça login novamente.");
         }
-      );
 
-      if (response.ok) {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_URL_API}/perguntas/${pergunta.id}`,
+          {
+            method: "DELETE",
+            headers: { 
+              "Authorization": `Bearer ${token}`,
+              "Content-Type": "application/json" 
+            },
+            body: JSON.stringify({
+              usuarioId: Number(adminId),
+              usuarioTipo: adminTipo
+            })
+          }
+        );
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "Falha na requisição de exclusão.");
+        }
+
         setPerguntas(perguntas.filter((p) => p.id !== pergunta.id));
         resolve(pergunta.titulo);
-      } else {
-        const errorData = await response.json();
-        reject(errorData.error || "Não foi possível excluir a pergunta.");
+
+      } catch (error) {
+        reject(error instanceof Error ? error.message : "Não foi possível excluir a pergunta.");
       }
     });
 

@@ -14,34 +14,51 @@ interface ItemRespostaProps {
 }
 
 export default function ItemResposta({ resposta, respostas, setRespostas }: ItemRespostaProps) {
-  
-  async function handleExcluir() {
-    const promise = () => new Promise(async (resolve, reject) => {
+
+async function handleExcluir() {
+  const promise = () => new Promise(async (resolve, reject) => {
+    try {
       const token = Cookies.get("admin_logado_token");
-      if (!token) return reject("Token não encontrado.");
+      const adminId = Cookies.get("admin_logado_id");
+      const adminTipo = 'PROFESSOR';
+
+      if (!token || !adminId) {
+        return reject("Sessão de admin inválida. Faça login novamente.");
+      }
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_URL_API}/respostas/${resposta.id}`,
         {
           method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
+          headers: { 
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            usuarioId: Number(adminId),
+            usuarioTipo: adminTipo
+          })
         }
       );
 
-      if (response.ok) {
-        setRespostas(respostas.filter((r) => r.id !== resposta.id));
-        resolve(resposta.descricao);
-      } else {
-        reject("Não foi possível excluir a resposta.");
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Falha na requisição.");
       }
-    });
+      setRespostas(respostas.filter((r) => r.id !== resposta.id));
+      resolve(resposta.descricao);
 
-    toast.promise(promise, {
-      loading: "Excluindo resposta...",
-      success: (descricao) => `Resposta "${String(descricao).substring(0, 30)}..." excluída!`,
-      error: (err) => `Erro: ${err}`,
-    });
-  }
+    } catch (error) {
+      reject(error instanceof Error ? error.message : "Não foi possível excluir a resposta.");
+    }
+  });
+
+  toast.promise(promise, {
+    loading: "Excluindo resposta...",
+    success: (descricao) => `Resposta "${String(descricao).substring(0, 30)}..." excluída!`,
+    error: (err) => `Erro: ${err}`, 
+  });
+}
 
   return (
     <tr
