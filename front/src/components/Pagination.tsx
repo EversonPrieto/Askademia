@@ -1,7 +1,7 @@
 'use client'
 
 import { usePagination, DOTS } from '@/hooks/usePagination';
-import '../styles/pagination.css';
+// import '../styles/pagination.css';
 
 interface PaginationProps {
   currentPage: number;

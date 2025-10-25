@@ -6,6 +6,16 @@ import "./globals.css";
 
 import { Inter, Inknut_Antiqua } from 'next/font/google';
 
+import "./globals.css";
+import "@/styles/header.css";
+import "@/styles/login.css";
+import "@/styles/cadastro.css";
+import "@/styles/home.css";
+import "@/styles/recovery.css"; 
+import "@/styles/perfil.css";  
+import "@/styles/pagination.css"; 
+
+
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const inknut = Inknut_Antiqua({
   subsets: ['latin'], variable: '--font-inknut',

@@ -1,7 +1,7 @@
 'use client'
 
 import { CloseIcon } from './Icons';
-import '../styles/home.css';
+// import '../styles/home.css';
 
 interface ImageModalProps {
   imageUrl: string | null;

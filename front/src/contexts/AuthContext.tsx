@@ -59,7 +59,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
-    // Remove os cookies
     Cookies.remove('usuario_logado_id');
     Cookies.remove('usuario_logado_nome');
     Cookies.remove('usuario_logado_email');

@@ -11,8 +11,8 @@ import AuthModal from '@/components/AuthModal';
 import ImageModal from '@/components/ImageModal';
 import ReportModal from '@/components/ReportModal';
 import Pagination from '@/components/Pagination';
-import '@/styles/home.css';
 import { QuestionBlock } from '@/components/Perguntas';
+// import '@/styles/home.css';
 
 export const UserDisplay = ({ usuario }: { usuario: { nome: string; tipo: TipoUsuario } }) => {
   if (usuario.tipo === 'ALUNO') return <span>Aluno</span>;
@@ -78,12 +78,42 @@ const NewQuestionForm = ({ disciplinaId, onQuestionAsked, onAuthRequired }: { di
     <div className="newQuestionContainer">
       <div className="questionInputWrapper">
         <OrangeCircleIcon />
-        <input type="text" className="questionInput" placeholder={user ? "Qual é a sua dúvida?" : "Faça login para perguntar"} value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSubmit()} disabled={!user || isSubmitting}/>
-        <label htmlFor="pergunta-imagem-upload" className="imageUploadButton" title="Anexar uma imagem">🖼️</label>
-        <input id="pergunta-imagem-upload" type="file" accept="image/png, image/jpeg, image/gif" onChange={handleImageChange} style={{ display: 'none' }} disabled={!user || isSubmitting}/>
-        <button className="askButton" onClick={handleSubmit} disabled={isSubmitting}>{isSubmitting ? 'Enviando...' : 'Perguntar'}</button>
+        <input 
+          type="text" 
+          className="questionInput" 
+          placeholder={user ? "Qual é a sua dúvida?" : "Faça login para perguntar"} 
+          value={title} 
+          onChange={(e) => setTitle(e.target.value)} 
+          onKeyDown={(e) => e.key === 'Enter' && handleSubmit()} 
+          disabled={!user || isSubmitting}
+        />
+
+        <label htmlFor="pergunta-imagem-upload" className="image-upload-btn" title="Anexar uma imagem">
+          <i className="fas fa-image"></i>
+          <span>Imagem</span>
+        </label>
+        <input 
+          id="pergunta-imagem-upload" 
+          type="file" 
+          accept="image/png, image/jpeg, image/gif" 
+          onChange={handleImageChange} 
+          style={{ display: 'none' }} 
+          disabled={!user || isSubmitting}
+        />
+        
+        <button className="askButton" onClick={handleSubmit} disabled={isSubmitting}>
+          {isSubmitting ? 'Enviando...' : 'Perguntar'}
+        </button>
       </div>
-      {preview && <div className="previewContainer"><img src={preview} alt="Pré-visualização da imagem" className="imagePreview" /><button onClick={() => { setImagem(null); setPreview(null); }} className="removeImageButton">&times;</button></div>}
+
+      {preview && (
+        <div className="previewContainer">
+          <img src={preview} alt="Pré-visualização da imagem" className="imagePreview" />
+          <button onClick={() => { setImagem(null); setPreview(null); }} className="removeImageButton">
+            &times;
+          </button>
+        </div>
+      )}
     </div>
   );
 };

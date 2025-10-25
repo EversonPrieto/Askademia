@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import '../../styles/cadastro.css';
+// import '../../styles/cadastro.css';
 
 export default function Cadastro() {
     const router = useRouter();
@@ -67,87 +67,89 @@ export default function Cadastro() {
     };
 
     return (
-        <section className="cadastro">
-            <main className='main-cadastro'>
-                <h1>Cadastre-se</h1>
+        <section className="cadastro-page">
+            <section className="cadastro">
+                <main className='main-cadastro'>
+                    <h1>Cadastre-se</h1>
 
-                {erro && <div className="mensagem erro">{erro}</div>}
-                {sucesso && <div className="mensagem sucesso">{sucesso}</div>}
+                    {erro && <div className="mensagem erro">{erro}</div>}
+                    {sucesso && <div className="mensagem sucesso">{sucesso}</div>}
 
-                <form onSubmit={handleSubmit} noValidate>
-                    <label>
-                        <i className="fas fa-user" aria-hidden="true"></i>
-                        <input type="text" name="nome" placeholder="Nome completo" value={usuario.nome} onChange={handleChange} required />
-                    </label>
+                    <form onSubmit={handleSubmit} noValidate>
+                        <label>
+                            <i className="fas fa-user" aria-hidden="true"></i>
+                            <input type="text" name="nome" placeholder="Nome completo" value={usuario.nome} onChange={handleChange} required />
+                        </label>
 
-                    <label>
-                        <i className="far fa-envelope" aria-hidden="true"></i>
-                        <input type="email" name="email" placeholder="Digite seu email" value={usuario.email} onChange={handleChange} required />
-                    </label>
-                    <label>
-                        <i className="fas fa-id-card" aria-hidden="true"></i>
-                        <input type="text" name="matricula" placeholder="Matrícula" value={usuario.matricula} onChange={handleChange}
-                        />
-                        <div className="tooltip-icon">
-                            <i className="fas fa-question-circle"></i>
-                            <span className="tooltip-text">
-                                Preencha no MÍNIMO 1 de "Matrícula" ou "CPF"
-                            </span>
-                        </div>
-                    </label>
+                        <label>
+                            <i className="far fa-envelope" aria-hidden="true"></i>
+                            <input type="email" name="email" placeholder="Digite seu email" value={usuario.email} onChange={handleChange} required />
+                        </label>
+                        <label>
+                            <i className="fas fa-id-card" aria-hidden="true"></i>
+                            <input type="text" name="matricula" placeholder="Matrícula" value={usuario.matricula} onChange={handleChange}
+                            />
+                            <div className="tooltip-icon">
+                                <i className="fas fa-question-circle"></i>
+                                <span className="tooltip-text">
+                                    Preencha no MÍNIMO 1 de "Matrícula" ou "CPF"
+                                </span>
+                            </div>
+                        </label>
 
-                    <label>
-                        <i className="fas fa-address-card" aria-hidden="true"></i>
-                        <input type="text" name="cpf" placeholder="CPF" value={usuario.cpf} onChange={handleChange} />
-                        <div className="tooltip-icon">
-                            <i className="fas fa-question-circle"></i>
-                            <span className="tooltip-text">
-                                Preencha no MÍNIMO 1 de "Matrícula" ou "CPF"
-                            </span>
-                        </div>
-                    </label>
+                        <label>
+                            <i className="fas fa-address-card" aria-hidden="true"></i>
+                            <input type="text" name="cpf" placeholder="CPF" value={usuario.cpf} onChange={handleChange} />
+                            <div className="tooltip-icon">
+                                <i className="fas fa-question-circle"></i>
+                                <span className="tooltip-text">
+                                    Preencha no MÍNIMO 1 de "Matrícula" ou "CPF"
+                                </span>
+                            </div>
+                        </label>
 
-                    <label className="senha-label senha-container">
-                        <i className="fas fa-lock" aria-hidden="true"></i>
-                        <input
-                            type={showPassword ? "text" : "password"}
-                            name="senha"
-                            placeholder="Digite sua senha"
-                            value={usuario.senha}
-                            onChange={handleChange}
-                            required
-                        />
-                        <div className="tooltip-icon">
-                            <i className="fas fa-question-circle"></i>
-                            <span className="tooltip-text">
-                                A senha deve conter no mínimo 8 caracteres, incluindo letras maiúsculas, minúsculas, números e símbolos.
-                            </span>
-                        </div>
-                        <button type="button" className="show-password" onClick={() => setShowPassword(!showPassword)}>
-                            <i className={showPassword ? "far fa-eye-slash" : "far fa-eye"}></i>
-                        </button>
-                    </label>
+                        <label className="senha-label senha-container">
+                            <i className="fas fa-lock" aria-hidden="true"></i>
+                            <input
+                                type={showPassword ? "text" : "password"}
+                                name="senha"
+                                placeholder="Digite sua senha"
+                                value={usuario.senha}
+                                onChange={handleChange}
+                                required
+                            />
+                            <div className="tooltip-icon">
+                                <i className="fas fa-question-circle"></i>
+                                <span className="tooltip-text">
+                                    A senha deve conter no mínimo 8 caracteres, incluindo letras maiúsculas, minúsculas, números e símbolos.
+                                </span>
+                            </div>
+                            <button type="button" className="show-password" onClick={() => setShowPassword(!showPassword)}>
+                                <i className={showPassword ? "far fa-eye-slash" : "far fa-eye"}></i>
+                            </button>
+                        </label>
 
-                    <label>
-                        <i className="fas fa-lock" aria-hidden="true"></i>
-                        <input
-                            type={showPassword ? "text" : "password"}
-                            name="confirmarSenha"
-                            placeholder="Confirme sua senha"
-                            value={usuario.confirmarSenha}
-                            onChange={handleChange}
-                            required
-                        />
-                    </label>
+                        <label>
+                            <i className="fas fa-lock" aria-hidden="true"></i>
+                            <input
+                                type={showPassword ? "text" : "password"}
+                                name="confirmarSenha"
+                                placeholder="Confirme sua senha"
+                                value={usuario.confirmarSenha}
+                                onChange={handleChange}
+                                required
+                            />
+                        </label>
 
-                    <button type="submit" className="submit">Cadastrar</button>
-                </form>
+                        <button type="submit" className="submit">Cadastrar</button>
+                    </form>
 
-                <p className="sign-in">
-                    Já tem uma conta?
-                    <Link href="/login"> Entrar</Link>
-                </p>
-            </main>
+                    <p className="sign-in">
+                        Já tem uma conta?
+                        <Link href="/login"> Entrar</Link>
+                    </p>
+                </main>
+            </section>
         </section>
     );
 }

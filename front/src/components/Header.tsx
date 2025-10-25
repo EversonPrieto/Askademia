@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from 'next/link';
 import { useAuth } from "@/contexts/AuthContext";
 import { MenuIcon, LogoutIcon } from './Icons';
-import '../styles/header.css';
+// import '../styles/header.css';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);

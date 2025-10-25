@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { PerguntaI } from '@/utils/types/perguntas';
 import { toast } from 'sonner';
-import '@/styles/perfil.css';
+// import '@/styles/perfil.css';
 
 interface MinhaPergunta extends PerguntaI {
   disciplinaId: number;
@@ -17,7 +17,7 @@ interface MinhaPergunta extends PerguntaI {
 export default function PerfilPage() {
   const router = useRouter();
   const { user, isLoading: isAuthLoading } = useAuth();
-  
+
   const [minhasPerguntas, setMinhasPerguntas] = useState<MinhaPergunta[]>([]);
   const [isQuestionsLoading, setIsQuestionsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -32,7 +32,7 @@ export default function PerfilPage() {
           try {
             const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/usuarios/${user.id}/perguntas`);
             if (!response.ok) throw new Error('Não foi possível carregar suas perguntas.');
-            
+
             const data = await response.json();
             setMinhasPerguntas(data);
           } catch (error) {
@@ -52,7 +52,7 @@ export default function PerfilPage() {
   if (isAuthLoading || !user) {
     return (
       <main className="perfil-container">
-        <p>Carregando perfil...</p>
+        <p className="perfil-loading">Carregando perfil...</p>
       </main>
     );
   }
@@ -80,7 +80,7 @@ export default function PerfilPage() {
 
       <section>
         <h2 className="perfil-section-title">Minhas Perguntas</h2>
-        
+
         <div className="search-container-perfil">
           <input
             type="text"
@@ -92,7 +92,7 @@ export default function PerfilPage() {
         </div>
 
         {isQuestionsLoading ? (
-          <p>Carregando suas perguntas...</p>
+          <div className="perfil-loading">Carregando suas perguntas...</div>
         ) : filteredPerguntas.length > 0 ? (
           <ul className="minhas-perguntas-lista">
             {filteredPerguntas.map(pergunta => (

@@ -4,14 +4,20 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import '../../styles/login.css'; 
+// import '../../styles/login.css';
+// import '../../styles/recovery.css';
+
 type ForgotPasswordForm = {
   email: string;
 };
 
 export default function EsqueciSenhaPage() {
   const router = useRouter();
-  const { register, handleSubmit, formState: { isSubmitting } } = useForm<ForgotPasswordForm>();
+  const { 
+    register, 
+    handleSubmit, 
+    formState: { errors, isSubmitting } 
+  } = useForm<ForgotPasswordForm>();
 
   const handleRequestCode = async (data: ForgotPasswordForm) => {
     try {
@@ -36,31 +42,51 @@ export default function EsqueciSenhaPage() {
   };
 
   return (
-    <section className='login'>
-      <main>
-        <h1>Recuperar Senha</h1>
-        <p className="form-description">Digite seu e-mail cadastrado para receber um código de recuperação.</p>
+    <div className='recovery-page'>
+      <main className='main-recovery'>
+        <h1 className="recovery-title">Recuperar Senha</h1>
+        <p className="recovery-description">
+          Digite seu e-mail cadastrado para receber um código de recuperação.
+        </p>
 
-        <form onSubmit={handleSubmit(handleRequestCode)} noValidate>
-          <label>
+        <form onSubmit={handleSubmit(handleRequestCode)} className="recovery-form" noValidate>
+          <label className="recovery-label">
             <i className="far fa-envelope" aria-hidden="true"></i>
             <input
               type="email"
               placeholder="Digite seu email"
+              className="recovery-input"
               required
-              {...register("email", { required: true })}
+              {...register("email", { 
+                required: "Email é obrigatório",
+                pattern: {
+                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                  message: "Email inválido"
+                }
+              })}
             />
           </label>
-          <button type="submit" className="submit" disabled={isSubmitting}>
+          
+          {errors.email && (
+            <div className="recovery-error">
+              {errors.email.message}
+            </div>
+          )}
+
+          <button 
+            type="submit" 
+            className="recovery-button" 
+            disabled={isSubmitting}
+          >
             {isSubmitting ? "Enviando..." : "Enviar Código"}
           </button>
         </form>
 
-        <p className="register">
+        <p className="recovery-back">
           Lembrou da senha?
           <Link href="/login"> Voltar para o Login</Link>
         </p>
       </main>
-    </section>
+    </div>
   );
 }

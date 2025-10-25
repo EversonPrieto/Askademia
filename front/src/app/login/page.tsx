@@ -3,8 +3,8 @@
 import { useForm } from 'react-hook-form';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
-import '@/styles/login.css';
-import { useState } from 'react'; 
+// import '@/styles/login.css';
+import { useState } from 'react';
 
 export default function LoginForm() {
   const { register, handleSubmit } = useForm();
@@ -17,7 +17,7 @@ export default function LoginForm() {
   };
 
   return (
-    <section className='login'>
+    <div className='login-page'>
       <main className='main-login'>
         <h1>Entrar</h1>
         <form onSubmit={handleSubmit(handleLogin)} noValidate>
@@ -32,7 +32,8 @@ export default function LoginForm() {
               {...register("identificador", { required: true })}
             />
           </label>
-          <label className="senha-label"> 
+          
+          <label className="senha-label">
             <i className="fas fa-lock" aria-hidden="true"></i>
             <input
               type={showPassword ? "text" : "password"}
@@ -50,16 +51,19 @@ export default function LoginForm() {
               <i className={showPassword ? "far fa-eye-slash" : "far fa-eye"}></i>
             </button>
           </label>
+          
           <Link href="/esqueci-senha" className="forgot-password">
             Esqueci a senha?
           </Link>
+          
           <button type="submit" className="submit">Acessar</button>
         </form>
+        
         <p className="register">
           Ainda não tem conta?
           <Link href="/cadastro"> Cadastre-se</Link>
         </p>
       </main>
-    </section>
+    </div>
   );
 }

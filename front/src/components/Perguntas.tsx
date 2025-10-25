@@ -5,7 +5,7 @@ import { PerguntaI } from "@/utils/types/perguntas";
 import { TipoUsuario } from "@/utils/types/usuarios";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { OrangeCircleIcon, CommentIcon, AttachmentIcon } from "./Icons";
+import { OrangeCircleIcon, CommentIcon } from "./Icons";
 import { FiEdit, FiTrash2, FiFlag } from "react-icons/fi";
 import { UserDisplay } from "@/app/disciplinas/[id]/page";
 import { RespostaI } from "@/utils/types/respostas";
@@ -121,9 +121,59 @@ const AnswerItem = ({ answer, onAuthRequired, onImageClick, onActionCompleted, o
       </div>
       <div className={`answerBubble ${bubbleClass}`}>
         {isEditing ? (
-          <div className="edit-form"><textarea className="edit-textarea" value={editedText} onChange={(e) => setEditedText(e.target.value)} rows={3} disabled={isSubmittingEdit} /><div className="edit-actions"><button onClick={() => { setIsEditing(false); setEditedText(answer.descricao); }} className="edit-button cancel" disabled={isSubmittingEdit}>Cancelar</button><button onClick={handleEdit} className="edit-button save" disabled={isSubmittingEdit}>{isSubmittingEdit ? 'Salvando...' : 'Salvar'}</button></div></div>
+          <div className="edit-form">
+            <textarea 
+              className="edit-textarea" 
+              value={editedText} 
+              onChange={(e) => setEditedText(e.target.value)} 
+              rows={3} 
+              disabled={isSubmittingEdit} 
+            />
+            <div className="edit-actions">
+              <button 
+                onClick={() => { setIsEditing(false); setEditedText(answer.descricao); }} 
+                className="edit-button cancel" 
+                disabled={isSubmittingEdit}
+              >
+                Cancelar
+              </button>
+              <button 
+                onClick={handleEdit} 
+                className="edit-button save" 
+                disabled={isSubmittingEdit}
+              >
+                {isSubmittingEdit ? 'Salvando...' : 'Salvar'}
+              </button>
+            </div>
+          </div>
         ) : (
-          <><div className="answerContent"><span>{answer.descricao}</span>{answer.imagemUrl && <button className="attachment-button" onClick={() => onImageClick(answer.imagemUrl!)}><AttachmentIcon />Ver Anexo</button>}</div><div className="answerActions"><button onClick={handleLikeToggle} disabled={!user || isSubmittingLike} className={`likeButton ${isLiked ? 'liked' : ''}`} aria-label="Curtir"><img src={isLiked ? "/heart-fill.svg" : "/heart.svg"} alt="Ícone de coração" width="16" height="16"/></button><span>{likeCount}</span></div></>
+          <div className="answerContent">
+            <span>{answer.descricao}</span>
+            {answer.imagemUrl && (
+              <button 
+                className="attachment-btn" 
+                onClick={() => onImageClick(answer.imagemUrl!)}
+              >
+                <i className="fas fa-paperclip"></i>Ver Anexo
+              </button>
+            )}
+            <div className="answerActions">
+              <button 
+                onClick={handleLikeToggle} 
+                disabled={!user || isSubmittingLike} 
+                className={`likeButton ${isLiked ? 'liked' : ''}`}
+                data-count={likeCount}
+                aria-label={isLiked ? "Remover curtida" : "Curtir"}
+              >
+                <img 
+                  src={isLiked ? "/heart-fill.svg" : "/heart.svg"} 
+                  alt="Ícone de coração" 
+                  width="18" 
+                  height="18"
+                />
+              </button>
+            </div>
+          </div>
         )}
       </div>
     </div>
@@ -293,26 +343,64 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
       <div className="questionBox">
         {isEditing ? (
           <div className="edit-form">
-            <textarea className="edit-textarea" value={editedTitle} onChange={(e) => setEditedTitle(e.target.value)} rows={2} disabled={isSubmittingEdit} />
+            <textarea 
+              className="edit-textarea" 
+              value={editedTitle} 
+              onChange={(e) => setEditedTitle(e.target.value)} 
+              rows={2} 
+              disabled={isSubmittingEdit} 
+            />
             <div className="edit-actions">
-              <button onClick={() => { setIsEditing(false); setEditedTitle(item.titulo); }} className="edit-button cancel" disabled={isSubmittingEdit}>Cancelar</button>
-              <button onClick={handleEditQuestion} className="edit-button save" disabled={isSubmittingEdit}>{isSubmittingEdit ? 'Salvando...' : 'Salvar'}</button>
+              <button 
+                onClick={() => { setIsEditing(false); setEditedTitle(item.titulo); }} 
+                className="edit-button cancel" 
+                disabled={isSubmittingEdit}
+              >
+                Cancelar
+              </button>
+              <button 
+                onClick={handleEditQuestion} 
+                className="edit-button save" 
+                disabled={isSubmittingEdit}
+              >
+                {isSubmittingEdit ? 'Salvando...' : 'Salvar'}
+              </button>
             </div>
           </div>
         ) : (
-          <>
-            <div className="questionContent">
-              <span>{item.titulo}</span>
-              {item.imagemUrl && <button className="attachment-button" onClick={() => onImageClick(item.imagemUrl!)}><AttachmentIcon />Ver Anexo</button>}
-              <div className="questionActions">
-                <button onClick={handleQuestionLikeToggle} disabled={!user || isSubmittingQuestionLike} className={`likeButton ${isQuestionLiked ? 'liked' : ''}`} aria-label="Curtir Pergunta">
-                  <img src={isQuestionLiked ? "/heart-fill.svg" : "/heart.svg"} alt="Ícone de coração" width="16" height="16"/>
-                </button>
-                <span>{questionLikeCount}</span>
-              </div>
+          <div className="questionContent">
+            <span>{item.titulo}</span>
+            {item.imagemUrl && (
+              <button 
+                className="attachment-btn" 
+                onClick={() => onImageClick(item.imagemUrl!)}
+              >
+                <i className="fas fa-paperclip"></i>Ver Anexo
+              </button>
+            )}
+            <div className="questionActions">
+              <button 
+                onClick={handleQuestionLikeToggle} 
+                disabled={!user || isSubmittingQuestionLike} 
+                className={`likeButton ${isQuestionLiked ? 'liked' : ''}`}
+                data-count={questionLikeCount}
+                aria-label={isQuestionLiked ? "Remover curtida" : "Curtir Pergunta"}
+              >
+                <img 
+                  src={isQuestionLiked ? "/heart-fill.svg" : "/heart.svg"} 
+                  alt="Ícone de coração" 
+                  width="18" 
+                  height="18"
+                />
+              </button>
             </div>
-            {item.respostas.length > 0 && <div className="responseCount"><CommentIcon /><span>{item._count?.respostas || item.respostas.length} Respostas</span></div>}
-          </>
+          </div>
+        )}
+        {!isEditing && item.respostas.length > 0 && (
+          <div className="responseCount">
+            <CommentIcon />
+            <span>{item._count?.respostas || item.respostas.length} Respostas</span>
+          </div>
         )}
       </div>
       
@@ -336,15 +424,52 @@ export const QuestionBlock = ({ item, onReplyPosted, onAuthRequired, onImageClic
       )}
       
       <div className="replyAction">
-        {!isReplying && <button className="replyToggleButton" onClick={handleToggleReply}>Responder</button>}
+        {!isReplying && (
+          <button className="replyToggleButton" onClick={handleToggleReply}>
+            Responder
+          </button>
+        )}
         {isReplying && user && (
           <div className="replyForm">
-            <textarea className="replyTextarea" rows={3} placeholder="Escreva sua resposta aqui..." value={replyText} onChange={(e) => setReplyText(e.target.value)} disabled={isSubmittingReply} />
-            {preview && <div className="previewContainer"><img src={preview} alt="Pré-visualização da imagem" className="imagePreview" /><button onClick={() => { setImagem(null); setPreview(null); }} className="removeImageButton">&times;</button></div>}
+            <textarea 
+              className="replyTextarea" 
+              rows={3} 
+              placeholder="Escreva sua resposta aqui..." 
+              value={replyText} 
+              onChange={(e) => setReplyText(e.target.value)} 
+              disabled={isSubmittingReply} 
+            />
+            
+            {preview && (
+              <div className="previewContainer">
+                <img src={preview} alt="Pré-visualização da imagem" className="imagePreview" />
+                <button onClick={() => { setImagem(null); setPreview(null); }} className="removeImageButton">
+                  &times;
+                </button>
+              </div>
+            )}
+            
             <div className="replyFormActions">
-              <label htmlFor={`resposta-imagem-upload-${item.id}`} className="imageUploadButton" title="Anexar uma imagem">🖼️</label>
-              <input id={`resposta-imagem-upload-${item.id}`} type="file" accept="image/png, image/jpeg, image/gif" onChange={handleImageChange} style={{ display: 'none' }} disabled={isSubmittingReply} />
-              <button className="replySubmitButton" onClick={handleSubmitReply} disabled={isSubmittingReply}>{isSubmittingReply ? 'Enviando...' : 'Enviar Resposta'}</button>
+              <label htmlFor={`resposta-imagem-upload-${item.id}`} className="image-upload-btn" title="Anexar uma imagem">
+                <i className="fas fa-image"></i>
+                <span>Imagem</span>
+              </label>
+              <input 
+                id={`resposta-imagem-upload-${item.id}`} 
+                type="file" 
+                accept="image/png, image/jpeg, image/gif" 
+                onChange={handleImageChange} 
+                style={{ display: 'none' }} 
+                disabled={isSubmittingReply} 
+              />
+              
+              <button 
+                className="replySubmitButton" 
+                onClick={handleSubmitReply} 
+                disabled={isSubmittingReply}
+              >
+                {isSubmittingReply ? 'Enviando...' : 'Enviar Resposta'}
+              </button>
             </div>
           </div>
         )}

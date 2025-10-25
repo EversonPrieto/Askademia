@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { CloseIcon } from './Icons';
-import '../styles/home.css';
 
 const motivos = ['SPAM', 'ODIO', 'IMPROPRIO', 'OUTRO'];
 

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { CloseIcon } from './Icons';
-import '../styles/home.css'; 
+// import '../styles/home.css'; 
 
 interface AuthModalProps {
   isOpen: boolean;

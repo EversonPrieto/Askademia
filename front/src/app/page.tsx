@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { DisciplinaI } from '@/utils/types/disciplinas';
 import { BookIcon } from '@/components/Icons';
-import '../styles/home.css';
+// import '../styles/home.css';
 
 const DisciplinaCardSkeleton = () => (
   <div className="disciplina-card skeleton">
@@ -60,6 +60,19 @@ export default function HomePage() {
           placeholder="Buscar por nome da disciplina..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
+          style={{
+            background: 'var(--background-card)',
+            color: 'var(--text-dark)',
+            border: '2px solid var(--border-light)'
+          }}
+          onFocus={(e) => {
+            e.target.style.borderColor = 'var(--primary-blue)';
+            e.target.style.boxShadow = '0 0 0 3px rgba(37, 99, 235, 0.1)';
+          }}
+          onBlur={(e) => {
+            e.target.style.borderColor = 'var(--border-light)';
+            e.target.style.boxShadow = 'var(--shadow-sm)';
+          }}
         />
       </div>
 
