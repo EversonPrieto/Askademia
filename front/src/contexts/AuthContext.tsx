@@ -4,7 +4,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import { toast } from 'sonner';
-import { UsuarioI } from '@/utils/types/usuarios';
+import { UsuarioI, TipoUsuario } from '@/utils/types/usuarios';
 
 interface AuthContextType {
   user: UsuarioI | null;
@@ -24,9 +24,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const userName = Cookies.get('usuario_logado_nome');
     const userId = Cookies.get('usuario_logado_id');
     const userEmail = Cookies.get('usuario_logado_email');
+    const userTipo = Cookies.get('usuario_logado_tipo');
 
-    if (userName && userId && userEmail) {
-      setUser({ id: Number(userId), nome: userName, email: userEmail, tipo: 'ALUNO' });
+    if (userName && userId && userEmail && userTipo) {
+      const parsedTipo = userTipo as TipoUsuario;
+      setUser({ id: Number(userId), nome: userName, email: userEmail, tipo: parsedTipo });
     }
     setIsLoading(false);
   }, []);
@@ -45,7 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         Cookies.set('usuario_logado_id', responseData.id, { expires: 1 });
         Cookies.set('usuario_logado_nome', responseData.nome, { expires: 1 });
         Cookies.set('usuario_logado_email', responseData.email, { expires: 1 });
-        
+        Cookies.set('usuario_logado_tipo', responseData.tipo, { expires: 1 });
+
         setUser(responseData);
         
         toast.success(`Bem-vindo de volta, ${responseData.nome}!`);
@@ -62,6 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     Cookies.remove('usuario_logado_id');
     Cookies.remove('usuario_logado_nome');
     Cookies.remove('usuario_logado_email');
+    Cookies.remove('usuario_logado_tipo');
 
     setUser(null);
     toast.info('Você saiu do sistema.');
