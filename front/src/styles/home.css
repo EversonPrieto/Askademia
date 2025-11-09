@@ -39,7 +39,11 @@
 }
 
 .askButton {
-  background: linear-gradient(135deg, var(--primary-orange), var(--primary-orange-dark));
+  background: linear-gradient(
+    135deg,
+    var(--primary-orange),
+    var(--primary-orange-dark)
+  );
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
@@ -71,7 +75,11 @@
   color: var(--text-dark);
   margin-bottom: 1.5rem;
   font-weight: 700;
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-orange));
+  background: linear-gradient(
+    135deg,
+    var(--primary-blue),
+    var(--primary-orange)
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -120,13 +128,17 @@
 }
 
 .questionBox::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   width: 4px;
   height: 100%;
-  background: linear-gradient(180deg, var(--primary-blue), var(--primary-orange));
+  background: linear-gradient(
+    180deg,
+    var(--primary-blue),
+    var(--primary-orange)
+  );
 }
 
 .questionActions {
@@ -228,7 +240,7 @@
 }
 
 .answerBubble::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
@@ -308,7 +320,11 @@
 
 .replySubmitButton {
   align-self: flex-end;
-  background: linear-gradient(135deg, var(--primary-orange), var(--primary-orange-dark));
+  background: linear-gradient(
+    135deg,
+    var(--primary-orange),
+    var(--primary-orange-dark)
+  );
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
@@ -380,7 +396,11 @@
   font-weight: 700;
   margin-bottom: 1rem;
   color: var(--text-dark);
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-orange));
+  background: linear-gradient(
+    135deg,
+    var(--primary-blue),
+    var(--primary-orange)
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -413,7 +433,11 @@
 }
 
 .modal-button.login {
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
+  background: linear-gradient(
+    135deg,
+    var(--primary-blue),
+    var(--primary-blue-dark)
+  );
   color: white;
   box-shadow: 0 4px 6px rgba(37, 99, 235, 0.25);
 }
@@ -461,12 +485,17 @@
 }
 
 .selection-title {
+  margin-top: 2rem;
   font-family: var(--font-inter), serif;
   font-size: 2.5rem;
   font-weight: 700;
   color: var(--text-dark);
   margin-bottom: 1rem;
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-orange));
+  background: linear-gradient(
+    135deg,
+    var(--primary-blue),
+    var(--primary-orange)
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -505,13 +534,17 @@
 }
 
 .disciplina-card::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--primary-blue), var(--primary-orange));
+  background: linear-gradient(
+    90deg,
+    var(--primary-blue),
+    var(--primary-orange)
+  );
 }
 
 .disciplina-card:hover {
@@ -521,7 +554,11 @@
 }
 
 .disciplina-card-icon {
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
+  background: linear-gradient(
+    135deg,
+    var(--primary-blue),
+    var(--primary-blue-dark)
+  );
   color: white;
   width: 70px;
   height: 70px;
@@ -614,13 +651,18 @@
 }
 
 .forum-title {
+  margin-top: 2rem;
   font-family: var(--font-inter), serif;
   font-size: 2rem;
   font-weight: 700;
   color: var(--text-dark);
   margin-bottom: 2rem;
   text-align: center;
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-orange));
+  background: linear-gradient(
+    135deg,
+    var(--primary-blue),
+    var(--primary-orange)
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -672,9 +714,8 @@
   font-size: 1.1rem;
 }
 .image-upload-btn:hover i {
-   color: #ffffff;
+  color: #ffffff;
 }
-
 
 .image-upload-input {
   display: none;
@@ -685,7 +726,11 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background: linear-gradient(135deg, var(--primary-orange), var(--primary-orange-dark));
+  background: linear-gradient(
+    135deg,
+    var(--primary-orange),
+    var(--primary-orange-dark)
+  );
   border: 2px solid var(--primary-orange);
   border-radius: 8px;
   color: white;
@@ -839,7 +884,8 @@
 }
 
 .likeButton.liked img {
-  filter: brightness(0) saturate(100%) invert(26%) sepia(89%) saturate(3733%) hue-rotate(349deg) brightness(94%) contrast(88%);
+  filter: brightness(0) saturate(100%) invert(26%) sepia(89%) saturate(3733%)
+    hue-rotate(349deg) brightness(94%) contrast(88%);
   animation: heartBeat 0.6s ease-out;
 }
 
@@ -853,9 +899,15 @@
 }
 
 @keyframes likePulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.1); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .likeButton.liked {
@@ -889,7 +941,11 @@
 }
 
 .report-motivo-button.selected {
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
+  background: linear-gradient(
+    135deg,
+    var(--primary-blue),
+    var(--primary-blue-dark)
+  );
   color: white;
   border-color: var(--primary-blue);
   transform: translateY(-2px);
@@ -1000,7 +1056,11 @@
 }
 
 .edit-button.save {
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
+  background: linear-gradient(
+    135deg,
+    var(--primary-blue),
+    var(--primary-blue-dark)
+  );
   color: white;
   box-shadow: 0 4px 6px rgba(37, 99, 235, 0.25);
 }
@@ -1122,86 +1182,86 @@
     padding: 1rem 0.75rem;
     margin-left: 0 !important;
   }
-  
+
   .selection-title {
     font-size: 1.75rem !important;
     text-align: center;
   }
-  
+
   .selection-subtitle {
     font-size: 1rem !important;
     padding: 0 1rem;
   }
-  
+
   .disciplinas-grid {
     grid-template-columns: 1fr !important;
     gap: 1rem !important;
   }
-  
+
   .disciplina-card {
     padding: 1.5rem 1rem !important;
   }
-  
+
   .disciplina-card-icon {
     width: 60px !important;
     height: 60px !important;
   }
-  
+
   .disciplina-card-title {
     font-size: 1.1rem !important;
   }
-  
+
   .search-container {
     margin: 0 auto 2rem auto !important;
     padding: 0 0.5rem;
   }
-  
+
   .search-input {
     padding: 0.875rem 1.25rem !important;
     font-size: 1rem !important;
   }
-  
+
   .questionInputWrapper {
     gap: 0.5rem;
     padding: 0.875rem;
     flex-wrap: wrap;
   }
-  
+
   .questionInput {
     font-size: 0.95rem !important;
     min-width: 0;
     flex: 1;
   }
-  
+
   .askButton {
     padding: 0.625rem 1rem !important;
     font-size: 0.9rem !important;
     white-space: nowrap;
   }
-  
+
   .imageUploadButton {
     padding: 0.625rem !important;
     font-size: 1rem !important;
   }
-  
+
   .image-upload-btn,
   .attachment-btn {
     padding: 0.625rem 0.875rem !important;
     font-size: 0.8rem !important;
   }
-  
+
   .questionBlock {
     padding: 1rem !important;
     margin-bottom: 1.25rem !important;
     border-radius: 12px;
   }
-  
+
   .questionBox {
     padding: 1rem !important;
     border-radius: 10px;
     gap: 0.5rem;
   }
-  
+
   .answerBubble {
     margin-left: 1rem !important;
     padding: 0.75rem !important;
@@ -1209,35 +1269,35 @@
     width: calc(100% - 1.5rem);
     border-radius: 10px;
   }
-  
+
   .replyAction {
     margin-left: 1rem !important;
     width: calc(100% - 1rem);
   }
-  
+
   .questionMeta,
   .answerMeta {
     font-size: 0.8rem !important;
     gap: 0.5rem;
   }
-  
+
   .attachment-btn {
     padding: 0.4rem 0.75rem !important;
     font-size: 0.8rem !important;
     margin-top: 0.5rem;
   }
-  
+
   .likeButton {
     padding: 0.4rem 0.5rem !important;
     font-size: 0.8rem !important;
     min-width: 60px;
   }
-  
+
   .action-button {
     padding: 0.3rem !important;
     font-size: 0.7rem !important;
   }
-  
+
   .replyToggleButton,
   .replySubmitButton {
     padding: 0.5rem 1rem !important;
@@ -1249,11 +1309,11 @@
     margin: 1rem !important;
     width: calc(100% - 2rem) !important;
   }
-  
+
   .modal-title {
     font-size: 1.25rem !important;
   }
-  
+
   .modal-text {
     font-size: 0.95rem !important;
   }
@@ -1262,21 +1322,21 @@
     padding: 1.5rem 1rem !important;
     margin: 1.5rem 0 !important;
   }
-  
+
   .auth-required-message h3 {
     font-size: 1.1rem !important;
   }
-  
+
   .auth-required-message p {
     font-size: 0.9rem !important;
     margin-bottom: 1.25rem !important;
   }
-  
+
   .auth-required-actions {
     gap: 0.75rem !important;
     flex-direction: column !important;
   }
-  
+
   .auth-button {
     padding: 0.875rem 1.25rem !important;
     font-size: 0.9rem !important;
@@ -1291,34 +1351,34 @@
     padding: 1.5rem 1rem;
     margin-left: 0 !important;
   }
-  
+
   .disciplinas-grid {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 1.5rem !important;
   }
-  
+
   .selection-title {
     font-size: 2rem !important;
   }
-  
+
   .questionInputWrapper {
     flex-wrap: wrap;
   }
-  
+
   .auth-required-message {
     padding: 1.75rem 1.5rem !important;
   }
-  
+
   .auth-required-actions {
     gap: 0.875rem !important;
   }
-  
+
   .image-upload-btn,
   .attachment-btn {
     padding: 0.625rem 1rem;
     font-size: 0.85rem;
   }
-  
+
   .replyFormActions {
     gap: 0.75rem;
   }
@@ -1326,16 +1386,16 @@
   .questionBlock {
     padding: 1.5rem;
   }
-  
+
   .questionBox {
     padding: 1.5rem;
   }
-  
+
   .answerBubble {
     margin-left: 2rem;
     padding: 1.25rem;
   }
-  
+
   .replyAction {
     margin-left: 2rem;
   }
@@ -1402,15 +1462,15 @@
 }
 
 @media (max-width: 768px) {
-  button, 
+  button,
   .menuLink,
   .sidebar-link,
   .auth-button {
     min-height: 44px;
     min-width: 44px;
   }
-  
-  input, 
+
+  input,
   textarea {
     font-size: 16px;
   }
@@ -1439,7 +1499,8 @@
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -1448,11 +1509,21 @@
 }
 
 @keyframes heartBeat {
-  0% { transform: scale(1); }
-  25% { transform: scale(1.3); }
-  50% { transform: scale(1); }
-  75% { transform: scale(1.2); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.3);
+  }
+  50% {
+    transform: scale(1);
+  }
+  75% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .qaFeed {
@@ -1508,7 +1579,11 @@
 }
 
 .auth-button.login {
-  background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
+  background: linear-gradient(
+    135deg,
+    var(--primary-blue),
+    var(--primary-blue-dark)
+  );
   color: white;
   box-shadow: 0 4px 6px rgba(37, 99, 235, 0.25);
 }
@@ -1522,6 +1597,12 @@
   background: var(--background-light);
   color: var(--text-dark);
   border: 2px solid var(--border-light);
+}
+
+.notificacao-botao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .auth-button.register:hover {
@@ -1573,4 +1654,21 @@
 
 .answerMeta .orange-circle-icon {
   flex-shrink: 0;
+}
+
+.notificacao-botao:hover {
+  transform: translateX(8px);
+  cursor: pointer;
+}
+
+.notificacao-botao p {
+  margin-left: 1rem;
+  color: #e0f2fe;
+}
+
+.menuLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
 }

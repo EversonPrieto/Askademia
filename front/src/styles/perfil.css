@@ -480,3 +480,24 @@
   display: block;
   margin-bottom: 1rem;
 }
+
+.pergunta-item-header {
+  display: flex;
+  align-items: center;
+  gap: 8px; 
+}
+
+.unread-indicator {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background-color: #ef4444; 
+  border-radius: 50%;
+  flex-shrink: 0; 
+}
+
+.notificacao-botao-marcar-como-lido:hover {
+  color: black;
+  transform: translateX(8px);
+  cursor: pointer;
+}
