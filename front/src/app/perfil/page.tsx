@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { PerguntaI } from '@/utils/types/perguntas';
+import { RespostaI } from '@/utils/types/respostas'; 
 import { toast } from 'sonner';
 // import '@/styles/perfil.css';
 
@@ -19,6 +20,7 @@ export default function PerfilPage() {
   const { user, isLoading: isAuthLoading } = useAuth();
 
   const [minhasPerguntas, setMinhasPerguntas] = useState<MinhaPergunta[]>([]);
+  const [minhasRespostas, setMinhasRespostas] = useState<RespostaI[]>([]);
   const [isQuestionsLoading, setIsQuestionsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -27,24 +29,34 @@ export default function PerfilPage() {
       if (!user) {
         router.replace('/login');
       } else {
-        const fetchMinhasPerguntas = async () => {
+        const fetchData = async () => {
           setIsQuestionsLoading(true);
           try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/usuarios/${user.id}/perguntas`);
-            if (!response.ok) throw new Error('Não foi possível carregar suas perguntas.');
+            // Usamos Promise.all para buscar perguntas e respostas ao mesmo tempo
+            const [perguntasRes, respostasRes] = await Promise.all([
+              fetch(`${process.env.NEXT_PUBLIC_URL_API}/usuarios/${user.id}/perguntas`),
+              fetch(`${process.env.NEXT_PUBLIC_URL_API}/usuarios/${user.id}/respostas`)
+            ]);
 
-            const data = await response.json();
-            setMinhasPerguntas(data);
+            if (!perguntasRes.ok || !respostasRes.ok) throw new Error('Não foi possível carregar os dados do perfil.');
+
+            const perguntasData = await perguntasRes.json();
+            const respostasData = await respostasRes.json();
+
+            setMinhasPerguntas(perguntasData);
+            setMinhasRespostas(respostasData);
+
           } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Erro desconhecido ao buscar perguntas.");
+            toast.error(error instanceof Error ? error.message : "Erro desconhecido ao buscar dados.");
           } finally {
             setIsQuestionsLoading(false);
           }
         };
-        fetchMinhasPerguntas();
+        fetchData();
       }
     }
   }, [user, isAuthLoading, router]);
+
 
   const filteredPerguntas = minhasPerguntas.filter(pergunta =>
     pergunta.titulo.toLowerCase().includes(searchTerm.toLowerCase())
@@ -76,6 +88,16 @@ export default function PerfilPage() {
             </span>
           </div>
         </div>
+        <div className="perfil-stats">
+          <div className="stat-item">
+            <span className="stat-value">{minhasPerguntas.length}</span>
+            <span className="stat-label">Perguntas</span>
+          </div>
+          <div className="stat-item">
+            <span className="stat-value">{minhasRespostas.length}</span>
+            <span className="stat-label">Respostas</span>
+          </div>
+        </div>
       </section>
 
       <section>
@@ -102,6 +124,7 @@ export default function PerfilPage() {
                   <div className="pergunta-item-meta">
                     <span>Na disciplina: <strong>{pergunta.disciplina.nome}</strong></span>
                     <span>Respostas: <strong>{pergunta._count.respostas}</strong></span>
+                    <span>Likes: <strong>{pergunta._count.likes}</strong></span>
                   </div>
                 </Link>
               </li>
