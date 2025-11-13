@@ -6,10 +6,18 @@ import Cookies from 'js-cookie';
 import { toast } from 'sonner';
 import { UsuarioI, TipoUsuario } from '@/utils/types/usuarios';
 
+// 1. Crie uma interface para as credenciais de login.
+//    Pode ser a mesma que você usou no formulário.
+interface LoginCredentials {
+  identificador: string;
+  senha: string;
+}
+
 interface AuthContextType {
   user: UsuarioI | null;
   isLoading: boolean;
-  login: (data: any) => Promise<void>;
+  // 2. Substitua 'any' pela interface que você criou.
+  login: (data: LoginCredentials) => Promise<void>;
   logout: () => void;
 }
 
@@ -33,7 +41,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(false);
   }, []);
 
-  const login = async (data: any) => {
+  // 3. Use a interface na implementação da função também.
+  const login = async (data: LoginCredentials) => {
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_URL_API}/usuarios/login`, {
         method: 'POST',
@@ -57,6 +66,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         toast.error(responseData.erro || 'Email ou senha incorretos.');
       }
     } catch (error) {
+      // 4. Utilize a variável 'error' para depuração.
+      console.error("Falha no login:", error);
       toast.error('Não foi possível conectar ao servidor.');
     }
   };

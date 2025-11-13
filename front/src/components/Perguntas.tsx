@@ -2,12 +2,11 @@
 
 import { useAuth } from "@/contexts/AuthContext";
 import { PerguntaI } from "@/utils/types/perguntas";
-import { TipoUsuario } from "@/utils/types/usuarios";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { OrangeCircleIcon, CommentIcon } from "./Icons";
 import { FiEdit, FiTrash2, FiFlag } from "react-icons/fi";
-import { UserDisplay } from "@/app/disciplinas/[id]/page";
+import { UserDisplay } from '@/components/UserDisplay';
 import { RespostaI } from "@/utils/types/respostas";
 
 const AnswerItem = ({ answer, onAuthRequired, onImageClick, onActionCompleted, onReport }: { answer: RespostaI, onAuthRequired: () => void, onImageClick: (url: string) => void, onActionCompleted: () => void, onReport: (type: 'resposta', id: number) => void }) => {

@@ -5,25 +5,13 @@ import { useParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { PerguntaI } from '@/utils/types/perguntas';
-import { TipoUsuario } from '@/utils/types/usuarios';
-import { OrangeCircleIcon, ProfessorStarIcon, MonitorStarIcon } from '@/components/Icons';
+import { OrangeCircleIcon} from '@/components/Icons';
 import AuthModal from '@/components/AuthModal';
 import ImageModal from '@/components/ImageModal';
 import ReportModal from '@/components/ReportModal';
 import Pagination from '@/components/Pagination';
 import { QuestionBlock } from '@/components/Perguntas';
 // import '@/styles/home.css';
-
-export const UserDisplay = ({ usuario }: { usuario: { nome: string; tipo: TipoUsuario } }) => {
-  if (usuario.tipo === 'ALUNO') return <span>Aluno</span>;
-  return (
-    <>
-      <span>{usuario.nome}</span>
-      {usuario.tipo === 'PROFESSOR' && <ProfessorStarIcon />}
-      {usuario.tipo === 'MONITOR' && <MonitorStarIcon />}
-    </>
-  );
-};
 
 const NewQuestionForm = ({ disciplinaId, onQuestionAsked, onAuthRequired }: { disciplinaId: number; onQuestionAsked: () => void; onAuthRequired: () => void; }) => {
   const [title, setTitle] = useState('');
@@ -201,7 +189,7 @@ export default function ForumPorDisciplinaPage() {
     if (isLoading) return <p>Carregando fórum...</p>;
     if (error) return <p>Erro: {error}</p>;
     if (totalQuestions === 0) return <p>Ainda não há perguntas nesta disciplina. Seja o primeiro a perguntar!</p>;
-    if (filteredQuestions.length === 0 && searchTerm) return <p>Nenhuma pergunta encontrada para "{searchTerm}" nesta página.</p>;
+    if (filteredQuestions.length === 0 && searchTerm) return <p>Nenhuma pergunta encontrada para &quot;{searchTerm}&quot; nesta página.</p>;
 
     return filteredQuestions.map((item, index) => (
       <div key={item.id}>

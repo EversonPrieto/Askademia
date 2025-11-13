@@ -96,7 +96,7 @@ export default function HomePage() {
           ))
         ) : (
           <p className="no-results-message">
-            Nenhuma disciplina encontrada para "{searchTerm}".
+            Nenhuma disciplina encontrada para &quot;{searchTerm}&quot;.
           </p>
         )}
       </div>

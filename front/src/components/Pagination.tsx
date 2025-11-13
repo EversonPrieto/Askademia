@@ -30,7 +30,8 @@ export default function Pagination({
   const onNext = () => onPageChange(currentPage + 1);
   const onPrevious = () => onPageChange(currentPage - 1);
 
-  const lastPage = paginationRange[paginationRange.length - 1];
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const _lastPage = paginationRange[paginationRange.length - 1];
 
   return (
     <nav className="pagination-container" aria-label="Paginação">

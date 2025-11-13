@@ -12,7 +12,8 @@ export default function Header() {
   const { user, logout } = useAuth();
   const [isVisible, setIsVisible] = useState(true);
   const lastScrollY = useRef(0);
-  const [notifications, setNotifications] = useState<NotificacaoI[]>([]);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_notifications, setNotifications] = useState<NotificacaoI[]>([]);
   const [hasUnread, setHasUnread] = useState(false);
 
   useEffect(() => {

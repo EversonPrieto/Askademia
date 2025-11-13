@@ -92,7 +92,7 @@ export default function Cadastro() {
                             <div className="tooltip-icon">
                                 <i className="fas fa-question-circle"></i>
                                 <span className="tooltip-text">
-                                    Preencha no MÍNIMO 1 de "Matrícula" ou "CPF"
+                                    Preencha no MÍNIMO 1 de &quot;Matrícula&quot; ou &quot;CPF&quot;
                                 </span>
                             </div>
                         </label>
@@ -103,7 +103,7 @@ export default function Cadastro() {
                             <div className="tooltip-icon">
                                 <i className="fas fa-question-circle"></i>
                                 <span className="tooltip-text">
-                                    Preencha no MÍNIMO 1 de "Matrícula" ou "CPF"
+                                    Preencha no MÍNIMO 1 de &quot;Matrícula&quot; ou &quot;CPF&quot;
                                 </span>
                             </div>
                         </label>
