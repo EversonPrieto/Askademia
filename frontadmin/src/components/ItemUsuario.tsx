@@ -19,7 +19,7 @@ export default function ItemUsuario({ usuario, usuarios, setUsuarios }: ItemUsua
 
   async function handleTipoChange(novoTipo: TipoUsuario) {
     setIsUpdating(true);
-    
+
     const promise = () => new Promise(async (resolve, reject) => {
       const token = Cookies.get("admin_logado_token");
       if (!token) return reject("Token não encontrado. Faça login novamente.");
@@ -48,6 +48,7 @@ export default function ItemUsuario({ usuario, usuarios, setUsuarios }: ItemUsua
 
     toast.promise(promise, {
       loading: `Alterando tipo de ${usuario.nome}...`,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       success: (data: any) => `Tipo de ${data.nome} alterado para ${data.tipo} com sucesso!`,
       error: (err) => `Erro: ${err}`,
       finally: () => setIsUpdating(false),
@@ -95,7 +96,7 @@ export default function ItemUsuario({ usuario, usuarios, setUsuarios }: ItemUsua
       <td className="px-6 py-4 text-gray-600">
         {usuario.email}
       </td>
-      
+
       <td className="px-6 py-4">
         <select
           value={usuario.tipo}
@@ -108,7 +109,7 @@ export default function ItemUsuario({ usuario, usuarios, setUsuarios }: ItemUsua
           ))}
         </select>
       </td>
-      
+
       <td className="px-6 py-4 text-center">
         <button
           onClick={handleExcluir}

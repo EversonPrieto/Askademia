@@ -90,7 +90,7 @@ export default function GerenciarDenunciasPage() {
                       <Link href={`${process.env.NEXT_PUBLIC_URL_WEB}/disciplinas/${disciplinaId}`} target="_blank" className="hover:underline text-blue-600">
                         {content}
                       </Link>
-                      {d.justificativa && <p className="text-xs text-gray-500 mt-1"><i>"{d.justificativa}"</i></p>}
+                      {d.justificativa && <p className="text-xs text-gray-500 mt-1"><i>&quot;{d.justificativa}&quot;</i></p>}
                     </td>
                     <td className="px-6 py-4 text-gray-600">{d.denunciante.nome}</td>
                     <td className="px-6 py-4 text-gray-600">{new Date(d.createdAt).toLocaleDateString('pt-BR')}</td>

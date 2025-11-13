@@ -1,10 +1,9 @@
 'use client'
 
 import { useEffect, useState } from "react";
-import Link from 'next/link';
 import Cookies from "js-cookie";
 import { toast } from "sonner";
-import { FiPlusCircle, FiLoader } from "react-icons/fi";
+import { FiLoader } from "react-icons/fi";
 
 import { UsuarioI } from "@/utils/types/usuarios";
 import ItemUsuario from "@/components/ItemUsuario";
@@ -90,7 +89,7 @@ export default function UsuariosPage() {
               <tr>
                 <td colSpan={4} className="text-center py-16 text-gray-500">
                   <p className="font-medium text-lg">Nenhum usuário encontrado.</p>
-                  <p className="text-sm mt-1">Clique em "Adicionar Usuário" para começar.</p>
+                  <p className="text-sm mt-1">Clique em &quot;Adicionar Usuário&quot; para começar.</p>
                 </td>
               </tr>
             )}

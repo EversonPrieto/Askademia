@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Cookies from "js-cookie";
 import { toast } from "sonner";
 import { FiUsers, FiHelpCircle, FiMessageSquare, FiArrowRight } from "react-icons/fi";
-import { PerguntaI } from "@/utils/types/perguntas"; 
+import { PerguntaI } from "@/utils/types/perguntas";
 
 interface Stats {
   userCount: number;
@@ -48,7 +48,7 @@ export default function PrincipalPage() {
           toast.error("Acesso negado. Faça login.");
           return;
         }
-        
+
         const headers = { "Authorization": `Bearer ${token}` };
 
         const [userResponse, questionResponse, answerResponse] = await Promise.all([
@@ -72,6 +72,7 @@ export default function PrincipalPage() {
         });
         setRecentQuestions(questions.slice(0, 5));
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (error: any) {
         toast.error(error.message || "Não foi possível carregar os dados.");
       } finally {
